@@ -1,0 +1,5 @@
+# Unset keys fall back to karukan's built-in default.toml.
+
+[conversion]
+# Prepended to every model context; write it in Japanese, as English lowercases loanwords (くろーど → claude).
+persona = "プログラミング"
