@@ -46,6 +46,18 @@ require("snacks").setup({
 	picker = {
 		enabled = true,
 		ui_select = true, -- replace vim.ui.select (was telescope-ui-select)
+		sources = {
+			-- Its preview runs `git diff`, which goes through difftastic (diff.external) and cannot be parsed
+			-- as a unified diff: show it in a terminal, overriding pager.diff=less (it beats snacks' PAGER=cat)
+			git_status = {
+				-- Reviewing (vc): file list on top, large diff preview below ([3] is the preview window of the preset)
+				layout = { preset = "vertical", fullscreen = true, layout = { [3] = { height = 0.7 } } },
+				previewers = {
+					diff = { style = "terminal" },
+					git = { args = { "-c", "pager.diff=cat" } },
+				},
+			},
+		},
 	},
 	notifier = { enabled = true },
 	quickfile = { enabled = true },
