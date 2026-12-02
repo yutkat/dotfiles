@@ -23,8 +23,12 @@
   noprefix = true
   renames = true
   colorMoved = default
-  # yay captures `git --no-pager diff` output, so difft cannot detect a terminal.
-  external = difft --color=always
+  # difft colors only when writing to a terminal, so tools that capture `git diff` get plain text.
+  external = difft
+
+# yay (build dir ~/.cache/yay) captures `git --no-pager diff` output before paging it.
+[includeIf "gitdir:~/.cache/yay/"]
+  path = config-yay
 
 [merge]
   tool = nvimdiff
