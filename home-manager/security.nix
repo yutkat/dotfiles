@@ -4,103 +4,79 @@
   ...
 }:
 
-# Security-related tooling and services. Currently the Neovim runtime egress
-# sandbox; add other hardening here as it grows.
+# Security-related tooling and services. Currently the srt (Anthropic
+# sandbox-runtime) settings for sandboxed Neovim (.local/bin/snvim) and zinit
+# updates (plugupdate in .config/zsh/rc/function.zsh); srt comes from mise.
+let
+  egressHosts = import ./egress-hosts.nix;
+  claudeSettings = builtins.fromJSON (builtins.readFile ../.config/claude/settings.json);
+  # Same deny list as the Claude Code sandbox, so settings.json stays the
+  # single source of truth for secret paths.
+  secretPaths = map (f: f.path) (
+    builtins.filter (f: f.mode == "deny") claudeSettings.sandbox.credentials.files
+  );
+  srtSettings =
+    {
+      allowWrite,
+      denyWrite ? [ ],
+      extraDenyRead ? [ ],
+    }:
+    builtins.toJSON {
+      network = {
+        # srt's "*.host" does not match the host itself.
+        allowedDomains = lib.concatMap (h: [
+          h
+          "*.${h}"
+        ]) (egressHosts.shared ++ egressHosts.nvimExtra);
+        deniedDomains = [ ];
+      };
+      filesystem = {
+        denyRead = secretPaths ++ extraDenyRead;
+        inherit allowWrite denyWrite;
+      };
+    };
+in
 {
+  # srt's Linux dependencies.
   home.packages = with pkgs; [
     bubblewrap
-    tinyproxy
+    socat
   ];
 
-  # Secret paths hidden by every firejail sandbox, included by
-  # .config/firejail/*.profile. Generated from the Claude Code sandbox deny
-  # list so that settings.json stays the single source of truth.
-  xdg.dataFile."firejail/secret-paths.inc".text =
-    let
-      settings = builtins.fromJSON (builtins.readFile ../.config/claude/settings.json);
-      denied = builtins.filter (f: f.mode == "deny") settings.sandbox.credentials.files;
-    in
-    lib.concatMapStrings (f: "blacklist \${HOME}/${lib.removePrefix "~/" f.path}\n") denied;
-
-  # === Neovim runtime egress sandbox (Phase 1) ===============================
-  # A hostname-allowlist forward proxy that sandboxed Neovim is pointed at, plus
-  # a desktop alert when the proxy denies a connection. Firejail confines
-  # Neovim's network access to this proxy.
-
-  # --- Egress allowlist proxy ------------------------------------------------
-  systemd.user.services = {
-    tinyproxy-nvim =
-      let
-        # Hostname allowlist generated from the canonical host list in
-        # egress-hosts.nix (POSIX extended regex, matched case-insensitively
-        # against the CONNECT destination host; each host also matches its
-        # subdomains). Keep this list reviewed and tight.
-        egressHosts = import ./egress-hosts.nix;
-        hostPattern = host: "(^|\\.)${lib.escapeRegex host}$";
-        allowlist = pkgs.writeText "tinyproxy-nvim-allowlist" (
-          lib.concatMapStringsSep "\n" hostPattern (egressHosts.shared ++ egressHosts.nvimExtra)
-        );
-        conf = pkgs.writeText "tinyproxy-nvim.conf" (''
-          Port 8888
-          # No Listen: bind every address so startup does not depend on the
-          # nvbr0 bridge. Allow limits clients to loopback and the bridge;
-          # without any Allow line tinyproxy would accept every client.
-          Allow 127.0.0.1
-          Allow ::1
-          Allow 10.123.45.0/24
-          Timeout 600
-          MaxClients 50
-          StartServers 1
-          FilterDefaultDeny Yes
-          Filter "${allowlist}"
-          FilterType ere
-          FilterCaseSensitive No
-          ConnectPort 443
-          Syslog On
-          LogLevel Connect
-        '');
-      in
-      {
-        Unit = {
-          Description = "Egress hostname-allowlist proxy for sandboxed Neovim";
-          After = [ "network.target" ];
-        };
-        Service = {
-          ExecStart = "${pkgs.tinyproxy}/bin/tinyproxy -d -c ${conf}";
-          Restart = "on-failure";
-          RestartSec = 2;
-        };
-        Install.WantedBy = [ "default.target" ];
-      };
-
-    # --- Denial alert --------------------------------------------------------
-    # Desktop notification when the egress allowlist denies a connection (an
-    # allowlist miss, or a suspicious destination). Follows the tinyproxy journal
-    # and fires notify-send on denial lines, so you don't have to watch the log.
-    tinyproxy-nvim-alert =
-      let
-        script = pkgs.writeShellScript "tinyproxy-nvim-alert" ''
-          ${pkgs.systemd}/bin/journalctl --user -n0 -f -o cat -u tinyproxy-nvim \
-            | ${pkgs.gnugrep}/bin/grep --line-buffered -iE 'proxying refused' \
-            | ${pkgs.gnugrep}/bin/grep --line-buffered -ivE 'dc\.services\.visualstudio\.com' \
-            | while IFS= read -r line; do
-                ${pkgs.libnotify}/bin/notify-send -u critical -a snvim \
-                  "snvim: egress blocked" "$line"
-              done
-        '';
-      in
-      {
-        Unit = {
-          Description = "Desktop alert on sandboxed-Neovim egress denials";
-          After = [ "tinyproxy-nvim.service" ];
-          Wants = [ "tinyproxy-nvim.service" ];
-        };
-        Service = {
-          ExecStart = "${script}";
-          Restart = "on-failure";
-          RestartSec = 5;
-        };
-        Install.WantedBy = [ "default.target" ];
-      };
+  xdg.configFile = {
+    # No "." (cwd) in allowWrite: launched from / it would open the whole
+    # filesystem, and a static file cannot skip that case.
+    "srt/nvim.json".text = srtSettings {
+      allowWrite = [
+        "~"
+        "/tmp"
+      ];
+      # Launch paths outside ~/dotfiles that a hijacked plugin could rewrite to
+      # escape on the next run (srt warns about its own install location).
+      denyWrite = [
+        "~/.config/srt"
+        "~/.config/systemd"
+        "~/.local/bin"
+        "~/.local/share/mise"
+        "~/.local/share/zsh/zinit"
+      ];
+    };
+    # zinit runs plugin build hooks: confine writes to its own dirs.
+    "srt/zinit.json".text = srtSettings {
+      allowWrite = [
+        "~/.local/share/zsh"
+        "~/.cache/zsh"
+        "~/.cache/mise"
+      ];
+      # Agent state: Neovim's sidekick needs it, zinit does not.
+      extraDenyRead = [
+        "~/.claude"
+        "~/.codex"
+        "~/.config/claude"
+        "~/.config/codex"
+        "~/.gemini/antigravity-cli"
+        "~/.config/antigravity-cli"
+      ];
+    };
   };
 }

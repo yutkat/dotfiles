@@ -11,7 +11,6 @@
     ./modules/desktop.nix
     ./modules/fonts.nix
     ./modules/i18n.nix
-    ./modules/nvim-sandbox.nix
     ./modules/virtualisation.nix
   ];
 
@@ -53,7 +52,6 @@
     shell = pkgs.zsh;
   };
 
-  programs.firejail.enable = true;
   programs.zsh.enable = true;
   programs.git.enable = true;
   # https://nix.dev/guides/faq#how-to-run-non-nix-executables

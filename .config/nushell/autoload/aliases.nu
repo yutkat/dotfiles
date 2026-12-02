@@ -40,9 +40,6 @@ alias gre = ^grep -H -n -I --color=auto
 
 ## application ##
 alias vi = snvim
-def --wrapped snvim-net [...args] { with-env {SNVIM_NET: "1"} { ^snvim ...$args } }
-def --wrapped snvim-offline [...args] { with-env {SNVIM_NET: "none"} { ^snvim ...$args } }
-def --wrapped snvim-wall [...args] { with-env {SNVIM_NET: "wall"} { ^snvim ...$args } }
 alias v = vi -c "SessionLoadCurrent"
 # Open every changed file in Neovim: staged, unstaged and untracked
 # (deleted ones and linguist-generated files from .gitattributes are skipped)

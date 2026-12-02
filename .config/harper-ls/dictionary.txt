@@ -25,7 +25,6 @@ nio
 nixfmt
 nixpkgs
 nui
-nvbr0
 nvim
 nvim's
 pluginconfig
