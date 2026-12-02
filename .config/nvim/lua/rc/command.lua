@@ -52,12 +52,6 @@ vim.api.nvim_create_user_command("ChangeCorrectSpell", "normal! z=", { force = t
 vim.api.nvim_create_user_command("FixCorrectSpell", "ChangeCorrectSpell", { force = true })
 vim.api.nvim_create_user_command("CorrectSpell", "ChangeCorrectSpell", { force = true })
 
--- Binary
-vim.api.nvim_create_user_command("BinaryModeOn", "%!xxd -g1", { force = true })
-vim.api.nvim_create_user_command("BinaryModeOff", "%!xxd -r", { force = true })
-vim.api.nvim_create_user_command("HexDumpOn", "%!xxd -g1", { force = true })
-vim.api.nvim_create_user_command("HexDumpOff", "%!xxd -r", { force = true })
-
 -- Trim whitespace
 vim.api.nvim_create_user_command("TrimWhiteSpace", "keeppatterns %s/\\s\\+$//e <Bar> :nohlsearch", { force = true })
 
