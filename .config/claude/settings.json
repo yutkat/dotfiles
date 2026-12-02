@@ -200,10 +200,6 @@
           "mode": "deny"
         },
         {
-          "path": "~/.config/npm/npmrc",
-          "mode": "deny"
-        },
-        {
           "path": "~/.config/gh/hosts.yml",
           "mode": "deny"
         },

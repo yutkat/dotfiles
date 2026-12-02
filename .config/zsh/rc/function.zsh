@@ -567,40 +567,19 @@ function twitter-mp4() {
 }
 
 ###     vc      ###
-# Open every changed file in Neovim: staged, unstaged and untracked
-# (deleted ones and linguist-generated files from .gitattributes are skipped)
+# Review uncommitted changes from the snacks git status picker (zgs in Neovim).
+# The changed files are also loaded as buffers, so closing the picker leaves them open.
 function vc() {
 	local root
 	root=$(git rev-parse --show-toplevel) || return 1
-	local list
-	list=$(
-		{
-			git -C "$root" -c core.quotepath=false diff --name-only HEAD 2>/dev/null
-			git -C "$root" -c core.quotepath=false diff --name-only --cached
-			git -C "$root" -c core.quotepath=false diff --name-only
-			git -C "$root" -c core.quotepath=false ls-files --others --exclude-standard
-		} | sort -u
-	)
-	local -a changed files attrs
-	changed=(${(f)list})
-	((${#changed})) && attrs=("${(@0)$(print -rN -- "${changed[@]}" |
-		git -C "$root" check-attr -z --stdin linguist-generated)}")
-	# check-attr -z emits <path> NUL <attr> NUL <value> NUL per path
-	local -A generated
-	local i
-	for ((i = 1; i + 2 <= ${#attrs}; i += 3)); do
-		[[ ${attrs[i+2]} == (set|true) ]] && generated[${attrs[i]}]=1
-	done
-	local f
-	for f in "${changed[@]}"; do
-		((${+generated[$f]})) && continue
-		[[ -f "$root/$f" ]] && files+=("$root/$f")
-	done
-	if ((${#files} == 0)); then
-		print -u2 "vc: no changed files"
-		return 1
-	fi
-	vi "${files[@]}" "$@"
+	local -a files
+	files=(${(fou)"$(
+		git -C "$root" -c core.quotepath=false ls-files --modified --others --exclude-standard --full-name
+		git -C "$root" -c core.quotepath=false diff --cached --name-only
+	)"})
+	# (N.): keep existing regular files (drop deleted ones)
+	files=($root/${^files}(N.))
+	vi -c 'lua Snacks.picker.git_status()' -- "${files[@]}"
 }
 
 #==============================================================#

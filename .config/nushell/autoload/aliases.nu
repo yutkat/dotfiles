@@ -41,41 +41,26 @@ alias gre = ^grep -H -n -I --color=auto
 ## application ##
 alias vi = snvim
 alias v = vi -c "SessionLoadCurrent"
-# Open every changed file in Neovim: staged, unstaged and untracked
-# (deleted ones and linguist-generated files from .gitattributes are skipped)
-def --wrapped vc [...args] {
-  let root = (^git rev-parse --show-toplevel | str trim)
+# Review uncommitted changes from the snacks git status picker (zgs in Neovim).
+# The changed files are also loaded as buffers, so closing the picker leaves them open.
+def vc [] {
+  # Not `| str trim` alone: a failure inside a pipeline would not stop vi outside a repository
+  let top = (^git rev-parse --show-toplevel | complete)
+  if $top.exit_code != 0 { error make --unspanned { msg: ($top.stderr | str trim) } }
+  let root = ($top.stdout | str trim)
   let git = [-C $root -c core.quotepath=false]
-  let changed = (
+  let files = (
     [
-      (^git ...$git diff --name-only HEAD | complete | get stdout | lines)
-      (^git ...$git diff --name-only --cached | lines)
-      (^git ...$git diff --name-only | lines)
-      (^git ...$git ls-files --others --exclude-standard | lines)
+      (^git ...$git ls-files --modified --others --exclude-standard --full-name | lines)
+      (^git ...$git diff --cached --name-only | lines)
     ]
     | flatten
     | uniq
-  )
-  # check-attr -z emits <path> NUL <attr> NUL <value> NUL per path
-  let generated = if ($changed | is-empty) { [] } else {
-    $changed | each {|f| $f + (char nul) } | str join
-    | ^git ...$git check-attr -z --stdin linguist-generated
-    | split row (char nul)
-    | chunks 3
-    | where {|r| ($r | length) == 3 and $r.2 in [set true] }
-    | each {|r| $r.0 }
-  }
-  let files = (
-    $changed
-    | where {|f| $f not-in $generated }
+    | sort
     | each {|f| $root | path join $f }
-    | where {|f| ($f | path type) == "file" }
+    | where {|f| ($f | path type) == "file" } # drop deleted files
   )
-  if ($files | is-empty) {
-    print -e "vc: no changed files"
-    return
-  }
-  vi ...$files ...$args
+  vi -c 'lua Snacks.picker.git_status()' -- ...$files
 }
 alias sv = ^sudo nvim
 alias hx = helix
