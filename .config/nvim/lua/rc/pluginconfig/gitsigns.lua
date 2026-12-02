@@ -52,17 +52,38 @@ require("gitsigns").setup({
 		map("n", "[_Git]d", function()
 			gs.diffthis(nil, { unified = true })
 		end, { desc = "Toggle inline diff (buffer)" })
-		-- Staged-only inline diff: open the index version (writable; :w updates the index) and diff it against HEAD
+		-- Staged-only inline diff against HEAD: in place when nothing is unstaged, otherwise in the index version
+		-- (writable; :w updates the index), since the buffer itself also holds unstaged changes
 		map("n", "[_Git]D", function()
 			if vim.api.nvim_buf_get_name(0):match("^gitsigns://.*//:0:") then
 				gs.diffthis("HEAD", { unified = true })
 				vim.cmd("buffer #")
 				return
 			end
+			-- Without unstaged changes the buffer equals the index, so toggle the view in place like [_Git]d
+			local hunks = gs.get_hunks() or {}
+			if #hunks == 0 then
+				gs.diffthis("HEAD", { unified = true })
+				return
+			end
+			-- Land on the matching index line: undo the line shift of unstaged hunks above the cursor
+			local lnum = vim.api.nvim_win_get_cursor(0)[1]
+			for _, h in ipairs(hunks) do
+				if h.added.start + math.max(h.added.count, 1) - 1 >= lnum then
+					break
+				end
+				lnum = lnum - h.added.count + h.removed.count
+			end
 			gs.show(":0:%", { open = "edit" }, function(err)
 				if not err then
 					vim.schedule(function()
-						gs.diffthis("HEAD", { unified = true })
+						local win = vim.api.nvim_get_current_win()
+						gs.diffthis("HEAD", { unified = true }, function()
+							vim.schedule(function()
+								local buf = vim.api.nvim_win_get_buf(win)
+								vim.api.nvim_win_set_cursor(win, { math.min(lnum, vim.api.nvim_buf_line_count(buf)), 0 })
+							end)
+						end)
 					end)
 				end
 			end)
