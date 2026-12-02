@@ -255,14 +255,6 @@ function change_terminal_title() {
 	echo "Please reload zsh"
 }
 
-function xmodmap-reload() {
-	setxkbmap -layout $(setxkbmap -query | grep layout | awk '{print $2}') && xmodmap ~/.Xmodmap
-}
-
-function xkbd-reload() {
-	xkbcomp -I$HOME/.xkb ~/.xkb/keymap/mykbd $DISPLAY 2>/dev/null
-}
-
 function get_stdin_and_args() {
 	local __str
 	if [ -p /dev/stdin ]; then
@@ -331,12 +323,14 @@ function plugupdate() {
 	print_info "Finish Neovim plugins"
 }
 
+# od/printf instead of xxd, which is not installed
 function convert_ascii_to_hex() {
-	echo -n "$@" | xxd -ps -c 200
+	echo -n "$@" | od -An -v -tx1 | tr -d ' \n'
+	echo
 }
 
 function convert_hex_to_ascii() {
-	echo -n "$@" | xxd -ps -r
+	printf '%b' "$(convert_hex_to_formatted_hex "$(echo -n "$@" | tr -d '[:space:]')")"
 }
 
 function convert_hex_to_formatted_hex() {
@@ -536,27 +530,6 @@ function arch-package-count() {
 #==============================================================#
 ##         App Utils                                          ##
 #==============================================================#
-
-function xauth-paste() {
-	local input
-	if [[ "$#" -eq 1 ]]; then
-		input=$1
-	elif [[ "$#" -eq 0 ]]; then
-		input=$(pbpaste)
-	else
-		return 1
-	fi
-	if [[ -z "$input" ]]; then
-		echo "Empty input"
-		return 1
-	fi
-	if [[ -z "$DISPLAY" ]]; then
-		echo "DISPLAY variable does not found"
-		return 1
-	fi
-	xauth add ${DISPLAY} . ${input}
-	xauth list
-}
 
 function rename_wezterm_title() {
 	echo "\x1b]1337;SetUserVar=panetitle=$(echo -n $1 | base64)\x07"
