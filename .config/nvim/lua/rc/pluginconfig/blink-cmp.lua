@@ -56,7 +56,8 @@ require("blink.cmp").setup({
 		},
 		keymap = {
 			preset = "none",
-			["<Tab>"] = { "select_next", "fallback" },
+			-- "show" before "fallback": a mapped <Tab> is inserted literally (^I) since 'wildcharm' is unset
+			["<Tab>"] = { "select_next", "show", "fallback" },
 			["<S-Tab>"] = { "select_prev", "fallback" },
 			["<C-n>"] = { "select_next", "fallback" },
 			["<C-p>"] = { "select_prev", "fallback" },
