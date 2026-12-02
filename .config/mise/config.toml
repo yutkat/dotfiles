@@ -45,6 +45,8 @@ zoxide = "latest"
 "aqua:tldr-pages/tlrc" = "latest"
 "github:MilesCranmer/rip2" = "latest"
 "github:Wilfred/difftastic" = "latest"
+# Sandbox runtime for snvim and plugupdate (settings: home-manager/security.nix)
+"npm:@anthropic-ai/sandbox-runtime" = "latest"
 # Shared status line for Claude Code and Antigravity CLI
 oh-my-posh = "latest"
 

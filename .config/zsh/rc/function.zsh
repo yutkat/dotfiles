@@ -303,7 +303,11 @@ function trim_all_whitespace() {
 
 function plugupdate() {
 	print_info "Update zinit plugins"
-	wall-run --profile="${XDG_CONFIG_HOME:-$HOME/.config}/firejail/zinit-update.profile" \
+	# srt sets TMPDIR from CLAUDE_CODE_TMPDIR; zinit.json only allows writes
+	# under zinit's own dirs, so point temp files there.
+	mkdir -p "$HOME/.cache/zsh/tmp"
+	CLAUDE_CODE_TMPDIR="$HOME/.cache/zsh/tmp" \
+		srt --settings "${XDG_CONFIG_HOME:-$HOME/.config}/srt/zinit.json" \
 		-- zsh -ic 'zinit update --all -p 20'
 	print_info "Finish zinit plugins"
 
@@ -319,10 +323,10 @@ function plugupdate() {
 	fi
 
 	print_info "Update $EDITOR plugins"
-	SNVIM_NET=wall snvim --headless -c 'Lazy! sync' -c 'qall'
+	snvim --headless -c 'Lazy! sync' -c 'qall'
 
 	print_info "Update $EDITOR treesitter parsers"
-	SNVIM_NET=wall snvim --headless -c 'TSUpdateSync!' -c 'qall'
+	snvim --headless -c 'TSUpdateSync!' -c 'qall'
 
 	print_info "Finish Neovim plugins"
 }

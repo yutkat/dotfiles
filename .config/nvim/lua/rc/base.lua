@@ -1,20 +1,27 @@
 -- Clipboard PROVIDER must be defined BEFORE the 'clipboard' option (set in
 -- rc/option.lua) and before any register access; otherwise Neovim caches the
--- autodetected provider (wl-copy / xsel --nodetach), which inside firejail never
--- exits and hangs the shell on quit. OSC 52 copy = the terminal owns the
--- clipboard (no external daemon). Paste via wl-paste (one-shot, exits at once).
+-- autodetected provider (wl-copy / xsel --nodetach), whose clipboard owner
+-- process never exits. Copy goes to the terminal via OSC 52. Paste returns this
+-- instance's last copy: srt blocks Unix sockets, so wl-paste cannot reach
+-- Wayland; paste from other apps with the terminal's paste key instead.
 local osc52 = require("vim.ui.clipboard.osc52")
-local use_wl_paste = vim.env.WAYLAND_DISPLAY and vim.fn.executable("wl-paste") == 1
+local last_copy = {}
+local function copy(reg)
+	local send = osc52.copy(reg)
+	return function(lines, regtype)
+		last_copy[reg] = { lines, regtype }
+		send(lines, regtype)
+	end
+end
+local function paste(reg)
+	return function()
+		return last_copy[reg] or { { "" }, "v" }
+	end
+end
 vim.g.clipboard = {
 	name = "OSC 52",
-	copy = {
-		["+"] = osc52.copy("+"),
-		["*"] = osc52.copy("*"),
-	},
-	paste = {
-		["+"] = use_wl_paste and { "wl-paste", "--no-newline" } or osc52.paste("+"),
-		["*"] = use_wl_paste and { "wl-paste", "--primary", "--no-newline" } or osc52.paste("*"),
-	},
+	copy = { ["+"] = copy("+"), ["*"] = copy("*") },
+	paste = { ["+"] = paste("+"), ["*"] = paste("*") },
 }
 
 if vim.fn.has("unix") == 1 then

@@ -4,7 +4,7 @@
 # `shared` hosts must also be present in the Claude Code sandbox allowlist
 # (.config/claude/settings.json, sandbox.network.allowedDomains); the
 # `egress-allowlist-sync` flake check enforces that. `nvimExtra` hosts are
-# used only by the Neovim tinyproxy sandbox (home-manager/security.nix).
+# used only by the srt sandboxes for Neovim and zinit (home-manager/security.nix).
 {
   shared = [
     "github.com"
