@@ -3,3 +3,5 @@
 [conversion]
 # Prepended to every model context; write it in Japanese, as English lowercases loanwords (くろーど → claude).
 persona = "プログラミング"
+# Live conversion makes Enter commit the converted text; keep Enter committing kana.
+live_conversion = false
