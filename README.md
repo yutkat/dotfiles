@@ -147,7 +147,8 @@ My home dotfiles
 ## Install (without Nix)
 
 CLI-only setup with mise and the OS package manager. Nix-managed extras such as
-the Neovim egress sandbox are not available. This path is not tested in CI.
+the Neovim egress sandbox are not available (`vi` calls `snvim` and fails
+closed, so run `nvim` directly). This path is not tested in CI.
 
 1. Install prerequisites with the OS package manager
 
@@ -198,7 +199,7 @@ the Neovim egress sandbox are not available. This path is not tested in CI.
 7. neovim plugin install
 
    ```bash
-   vi --headless -c 'Lazy! sync' -c 'qall'
+   nvim --headless -c 'Lazy! sync' -c 'qall'
    ```
 
 ## Temporary Install
@@ -263,7 +264,7 @@ If you do not want to dirty your home directory
 9. neovim plugin install
 
    ```bash
-   vi --headless -c 'Lazy! sync' -c 'qall'
+   nvim --headless -c 'Lazy! sync' -c 'qall'
    ```
 
 ## Components
