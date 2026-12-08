@@ -108,13 +108,17 @@ function ssh() {
 		return
 	fi
 
-	# @formatter:off
-	case $TERM in
-	*xterm* | rxvt* | (dt|k|E)term | screen*)
-		print -Pn "\e]2;ssh $*\a"
-		;;
-	esac
-	# @formatter:on
+	if [[ -t 1 ]]; then
+		local title="ssh $*"
+		title=${title//[[:cntrl:]]/ }
+		# @formatter:off
+		case $TERM in
+		*xterm* | rxvt* | (dt|k|E)term | screen* | tmux* | wezterm*)
+			print -rn -- $'\e]2;'"${title}"$'\a'
+			;;
+		esac
+		# @formatter:on
+	fi
 	__exec_command_with_tmux ssh "$@"
 }
 
@@ -338,17 +342,25 @@ function convert_hex_to_formatted_hex() {
 }
 
 function count_line_per_project() {
-	if [ $# = 1 ]; then
-		option="-t \"${1}\""
-	else
-		option=""
+	local -a opts=()
+	if (($# == 1)); then
+		opts=(-t "$1")
 	fi
 
-	command ls -1 | xargs -i sh -c "echo -n {}' '; tokei ${option} {} -o json | jq '.Total.code'"
+	local entry
+	for entry in *(N); do
+		print -rn -- "$entry "
+		tokei "${opts[@]}" -o json -- "$entry" | jq '.Total.code'
+	done
 }
 
 function search_archived_repo() {
-	ls -1 | xargs -i sh -c "cd {} && gh api repos/{owner}/{repo} --jq '.name + \": \" + (.archived|tostring)' 2>/dev/null" | grep " true"
+	local entry
+	for entry in *(N/); do
+		(
+			cd -- "$entry" && gh api 'repos/{owner}/{repo}' --jq '.name + ": " + (.archived|tostring)' 2>/dev/null
+		)
+	done | grep " true"
 }
 
 function __show_git_modified_date() {
