@@ -5,7 +5,7 @@ description: >-
 
 inputs:
   github-token:
-    description: Token used to avoid GitHub API and git clone rate limits
+    description: Read-only token used to avoid GitHub API and git clone rate limits
     required: true
   mise-install-args:
     description: Arguments for `mise install`; empty installs every tool
@@ -30,6 +30,8 @@ runs:
       run: |
         cp -a "$GITHUB_WORKSPACE" /home/test/dotfiles
         git config --global --add safe.directory "/home/test/dotfiles"
+        # Strip any credentials persisted by actions/checkout before handing the copy to `test`.
+        git -C /home/test/dotfiles config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
         chown -R test:test /home/test/dotfiles
     - name: Run install script (single-user mode)
       shell: bash
@@ -54,17 +56,17 @@ runs:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         MISE_INSTALL_ARGS: ${{ inputs.mise-install-args }}
       run: |
-        sudo -u test env GITHUB_TOKEN="$GITHUB_TOKEN" MISE_INSTALL_ARGS="$MISE_INSTALL_ARGS" \
+        sudo --preserve-env=GITHUB_TOKEN,MISE_INSTALL_ARGS -u test \
           bash -c 'export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH" && mise install $MISE_INSTALL_ARGS'
     - name: Install zsh plugins
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: url.https://x-access-token:${{ inputs.github-token }}@github.com/.insteadOf
+        GIT_CONFIG_VALUE_0: https://github.com/
       run: |
-        sudo -u test env \
-          GIT_CONFIG_COUNT=1 \
-          GIT_CONFIG_KEY_0="url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" \
-          GIT_CONFIG_VALUE_0="https://github.com/" \
+        # Scope the token to this step via env so it is never persisted in ~/.gitconfig or argv.
+        sudo --preserve-env=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_VALUE_0 -u test \
           /home/test/.nix-profile/bin/zsh -c '
           export TERM="screen-256color"
           export ZSHRC_CI_TEST="true"
@@ -75,13 +77,12 @@ runs:
     - name: Install Neovim plugins
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: url.https://x-access-token:${{ inputs.github-token }}@github.com/.insteadOf
+        GIT_CONFIG_VALUE_0: https://github.com/
       run: |
-        # Scope the token to this step via env so it is never persisted in ~/.gitconfig.
-        sudo -u test env \
-          GIT_CONFIG_COUNT=1 \
-          GIT_CONFIG_KEY_0="url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" \
-          GIT_CONFIG_VALUE_0="https://github.com/" \
+        # Scope the token to this step via env so it is never persisted in ~/.gitconfig or argv.
+        sudo --preserve-env=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_VALUE_0 -u test \
           bash -c '
           cd /home/test/dotfiles
           export PATH="$HOME/.local/share/mise/shims:$HOME/.nix-profile/bin:$PATH"

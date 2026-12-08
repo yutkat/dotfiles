@@ -18,8 +18,7 @@ on:
       - ".github/workflows/benchmark.yml"
 
 permissions:
-  # comment-on-alert posts commit comments
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -31,22 +30,16 @@ jobs:
     container: archlinux:latest
     timeout-minutes: 30
     steps:
-      # Only provides the local composite action; it clones the repository for
-      # the test user itself.
+      # Only provides the local composite action and workspace copy for `test`.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotfiles
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           mise-install-args: neovim
       - name: Install packages required benchmark
         run: pacman -S --noconfirm time
-      - name: Download previous benchmark data
-        uses: actions/cache@v6
-        with:
-          path: ./cache
-          # A unique key makes each run save its updated history; restore-keys loads the latest one.
-          key: ${{ runner.os }}-benchmark-${{ github.run_id }}
-          restore-keys: ${{ runner.os }}-benchmark
       - name: Run benchmark
         run: |
           sudo -u test bash -c '
@@ -54,11 +47,38 @@ jobs:
             export PATH="$HOME/.local/share/mise/shims:$HOME/.nix-profile/bin:$PATH"
             ./.github/scripts/benchmark.sh
           '
+      - name: Upload benchmark result
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-result
+          path: /tmp/result-benchmark.json
+          retention-days: 1
+
+  upload-benchmark:
+    needs: benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job posts commit comments, so only it gets write access.
+    permissions:
+      contents: write
+    steps:
+      - name: Download benchmark result
+        uses: actions/download-artifact@v8
+        with:
+          name: benchmark-result
+          path: ./benchmark-result
+      - name: Download previous benchmark data
+        uses: actions/cache@v6
+        with:
+          path: ./cache
+          # A unique key makes each run save its updated history; restore-keys loads the latest one.
+          key: ${{ runner.os }}-benchmark-${{ github.run_id }}
+          restore-keys: ${{ runner.os }}-benchmark
       - name: Upload benchmark
         uses: benchmark-action/github-action-benchmark@v1.22.2
         with:
           tool: customSmallerIsBetter
-          output-file-path: /tmp/result-benchmark.json
+          output-file-path: ./benchmark-result/result-benchmark.json
           external-data-json-path: ./cache/benchmark-data.json
           github-token: ${{ secrets.GITHUB_TOKEN }}
           auto-push: false
