@@ -109,7 +109,7 @@ vim.api.nvim_create_autocmd({ "BufWritePost" }, {
 	group = group_name,
 	pattern = "*",
 	callback = function(args)
-		local first_line = vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] or ""
+		local first_line = vim.api.nvim_buf_get_lines(args.buf, 0, 1, false)[1] or ""
 		if first_line:match("^#!.+/bin/.+") then
 			vim.fn.setfperm(args.file, "rwxr-xr-x")
 		end
@@ -146,17 +146,37 @@ vim.api.nvim_create_autocmd({ "TextYankPost" }, {
 	end,
 	once = false,
 })
+local keep_cursor_yank = nil
 vim.keymap.set({ "n" }, "gy", function()
-	vim.g.keep_cursor_yank = vim.api.nvim_win_get_cursor(0)
+	keep_cursor_yank = {
+		buf = vim.api.nvim_get_current_buf(),
+		pos = vim.api.nvim_win_get_cursor(0),
+	}
 	return "y"
 end, { noremap = true, silent = true, expr = true })
 vim.api.nvim_create_autocmd({ "TextYankPost" }, {
 	group = group_name,
 	pattern = "*",
 	callback = function()
-		if vim.v.event.operator == "y" and vim.g.keep_cursor_yank then
-			vim.api.nvim_win_set_cursor(0, vim.g.keep_cursor_yank)
-			vim.g.keep_cursor_yank = nil
+		if vim.v.event.operator == "y" and keep_cursor_yank then
+			if keep_cursor_yank.buf == vim.api.nvim_get_current_buf() then
+				local max_line = vim.api.nvim_buf_line_count(0)
+				local pos = keep_cursor_yank.pos
+				vim.api.nvim_win_set_cursor(0, { math.min(pos[1], max_line), pos[2] })
+			end
+			keep_cursor_yank = nil
+		end
+	end,
+	once = false,
+})
+vim.api.nvim_create_autocmd({ "ModeChanged" }, {
+	group = group_name,
+	pattern = "no*:n",
+	callback = function()
+		if keep_cursor_yank then
+			vim.schedule(function()
+				keep_cursor_yank = nil
+			end)
 		end
 	end,
 	once = false,
@@ -199,7 +219,7 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
 			vim.fn.mkdir(dir, "p")
 		end
 
-		auto_mkdir(vim.fn.expand("<afile>:p:h"), vim.v.cmdbang)
+		auto_mkdir(vim.fn.expand("<afile>:p:h"), vim.v.cmdbang == 1)
 	end,
 	once = false,
 })
@@ -212,19 +232,7 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
 	once = false,
 })
 -- https://github.com/vim/vim/pull/9531
--- LuaSnip insert mode overwrite register when I pasted
-vim.api.nvim_create_autocmd({ "ModeChanged" }, {
-	group = group_name,
-	pattern = "*",
-	callback = function()
-		local mode = vim.api.nvim_get_mode().mode
-		if mode == "s" then
-			local key = vim.api.nvim_replace_termcodes("<C-r>_", true, false, true)
-			vim.api.nvim_feedkeys(key, "s", false)
-		end
-	end,
-	once = false,
-})
+-- Keep Select-mode replacements (e.g. LuaSnip placeholders) from overwriting the clipboard
 vim.api.nvim_create_autocmd({ "ModeChanged" }, {
 	group = group_name,
 	pattern = "*:s",

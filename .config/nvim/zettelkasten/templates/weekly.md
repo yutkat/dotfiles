@@ -1,9 +1,9 @@
 ---
-title: {{year}}-W{{week}}
-date:  {{hdate}}
+title: {{title}}
+date: {{date}}
 ---
 
-# Review Week {{week}} / {{year}}
+# Review {{title}}
 
 ---
 

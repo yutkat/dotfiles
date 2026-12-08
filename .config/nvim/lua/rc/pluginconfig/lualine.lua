@@ -105,6 +105,22 @@ local function sidekick_cli_status()
 	}
 end
 
+local overseer_component
+local function overseer_status()
+	return {
+		function()
+			if not overseer_component then
+				local Comp = require("lualine.components.overseer")
+				overseer_component = Comp:new({ self = { section = "lualine_x" } })
+			end
+			return overseer_component:update_status() or ""
+		end,
+		cond = function()
+			return package.loaded["overseer"] ~= nil
+		end,
+	}
+end
+
 -- Repo-wide file counts like the zsh prompt (p10k): +staged !unstaged
 local git_status_text = ""
 local function update_git_status()
@@ -123,9 +139,17 @@ local function update_git_status()
 		end)
 	end)
 end
-vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "FocusGained" }, { callback = update_git_status })
-vim.api.nvim_create_autocmd("User", { pattern = { "GitSignsUpdate", "GitSignsChanged" }, callback = update_git_status })
-update_git_status()
+local git_status_group = vim.api.nvim_create_augroup("lualine_git_status", { clear = true })
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "FocusGained" }, {
+	group = git_status_group,
+	callback = update_git_status,
+})
+vim.api.nvim_create_autocmd("User", {
+	group = git_status_group,
+	pattern = { "GitSignsUpdate", "GitSignsChanged" },
+	callback = update_git_status,
+})
+vim.schedule(update_git_status)
 
 local function git_status()
 	return vim.trim(git_status_text)
@@ -146,7 +170,7 @@ local sections_1 = {
 			end,
 		},
 	},
-	lualine_x = { "lsp_status", "diagnostics", "overseer", sidekick_status(), sidekick_cli_status() },
+	lualine_x = { "lsp_status", "diagnostics", overseer_status(), sidekick_status(), sidekick_cli_status() },
 	lualine_y = { "branch", git_status, "diff" },
 	lualine_z = { "location", selected_line },
 }

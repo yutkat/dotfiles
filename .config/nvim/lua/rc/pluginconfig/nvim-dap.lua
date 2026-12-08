@@ -16,6 +16,7 @@ end
 vim.fn.sign_define("DapBreakpoint", { text = "🛑", texthl = "", linehl = "", numhl = "" })
 
 vim.api.nvim_set_keymap("n", "<Leader>d", "[_Debugger]", {})
+vim.api.nvim_set_keymap("x", "<Leader>d", "[_Debugger]", {})
 vim.api.nvim_set_keymap(
 	"n",
 	"[_Debugger]b",
@@ -31,12 +32,6 @@ vim.api.nvim_set_keymap(
 	"n",
 	"[_Debugger]B",
 	"<Cmd>lua require'dap'.set_breakpoint(vim.fn.input('Breakpoint condition: '))<CR>",
-	{ noremap = true, silent = true }
-)
-vim.api.nvim_set_keymap(
-	"n",
-	"[_Debugger]l",
-	"<Cmd>lua require('dap.ext.vscode').load_launchjs()<CR>",
 	{ noremap = true, silent = true }
 )
 vim.api.nvim_set_keymap("n", "[_Debugger]g", "<Cmd>lua require'dap'.run_last()<CR>", { noremap = true, silent = true })

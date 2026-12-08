@@ -617,7 +617,7 @@ local plugins = {
 		build = function()
 			require("blink.pairs").download():pwait(60000)
 		end,
-		event = "VimEnter",
+		event = { "BufReadPost", "BufNewFile" },
 		config = function()
 			require("rc/pluginconfig/blink-pairs")
 		end,
@@ -713,7 +713,7 @@ local plugins = {
 	-- Debugger
 	{
 		"mfussenegger/nvim-dap",
-		keys = { { "<Leader>d", desc = "Debugger prefix" } }, -- lazy-load on the [_Debugger] prefix
+		keys = { { "<Leader>d", mode = { "n", "x" }, desc = "Debugger prefix" } }, -- lazy-load on the [_Debugger] prefix
 		config = function()
 			require("rc/pluginconfig/nvim-dap")
 		end,
