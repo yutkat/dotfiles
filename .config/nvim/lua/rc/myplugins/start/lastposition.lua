@@ -6,12 +6,6 @@ local function run()
 		return
 	end
 
-	if vim.tbl_contains(ignore_filetype, vim.bo.filetype) then
-		-- reset cursor to first line
-		vim.cmd.normal({ [[gg]], bang = true })
-		return
-	end
-
 	-- If a line has already been specified on the command line, we are done
 	--   nvim file +num
 	if vim.fn.line(".") > 1 then
@@ -39,7 +33,17 @@ local function run()
 end
 
 -- Only on read: BufEnter/BufWinEnter would jump again whenever a buffer is revisited at line 1
+local group = vim.api.nvim_create_augroup("nvim-lastplace", {})
 vim.api.nvim_create_autocmd("BufReadPost", {
-	group = vim.api.nvim_create_augroup("nvim-lastplace", {}),
+	group = group,
 	callback = run,
+})
+
+-- filetype is still empty at BufReadPost (filetypedetect runs later), so reset on FileType instead
+vim.api.nvim_create_autocmd("FileType", {
+	group = group,
+	pattern = ignore_filetype,
+	callback = function()
+		vim.api.nvim_win_set_cursor(0, { 1, 0 })
+	end,
 })
