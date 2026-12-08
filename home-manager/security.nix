@@ -11,7 +11,9 @@ let
   egressHosts = import ./egress-hosts.nix;
   claudeSettings = builtins.fromJSON (builtins.readFile ../.config/claude/settings.json);
   # Same deny list as the Claude Code sandbox, so settings.json stays the
-  # single source of truth for secret paths.
+  # single source of truth for secret paths. ~/.config/npm/npmrc is intentionally
+  # excluded: it is a tracked dotfile with hardening flags only (no secrets),
+  # and denying it masks ~/dotfiles/.config/npm/npmrc through the symlink.
   secretPaths = map (f: f.path) (
     builtins.filter (f: f.mode == "deny") claudeSettings.sandbox.credentials.files
   );
@@ -20,6 +22,7 @@ let
       allowWrite,
       denyWrite ? [ ],
       extraDenyRead ? [ ],
+      allowedHosts ? (egressHosts.shared ++ egressHosts.nvimExtra),
     }:
     builtins.toJSON {
       network = {
@@ -27,7 +30,7 @@ let
         allowedDomains = lib.concatMap (h: [
           h
           "*.${h}"
-        ]) (egressHosts.shared ++ egressHosts.nvimExtra);
+        ]) allowedHosts;
         deniedDomains = [ ];
       };
       filesystem = {
@@ -51,31 +54,58 @@ in
         "~"
         "/tmp"
       ];
-      # Launch paths outside ~/dotfiles that a hijacked plugin could rewrite to
-      # escape on the next run (srt warns about its own install location).
+      # Launch, PATH, and shell/session startup paths outside ~/dotfiles that a
+      # hijacked plugin could rewrite to escape on the next run.
       denyWrite = [
+        "~/bin"
+        "~/go/bin"
+        "~/.go/bin"
+        "~/.cargo/bin"
+        "~/.rustup/toolchains"
+        "~/.nimble/bin"
+        "~/.yarn/bin"
+        "~/.config/yarn/global/node_modules/.bin"
+        "~/.deno/bin"
+        "~/.zshenv.local"
+        "~/.config/zsh/.zshenv.local"
+        "~/.config/zsh/.zshrc.local"
+        "~/.zshrc.plugin.local"
+        "~/.bashrc"
+        "~/.bash_profile"
+        "~/.profile"
+        "~/.config/autostart"
+        "~/.config/environment.d"
         "~/.config/srt"
         "~/.config/systemd"
         "~/.local/bin"
+        "~/.local/share/applications"
         "~/.local/share/mise"
         "~/.local/share/zsh/zinit"
       ];
     };
-    # zinit runs plugin build hooks: confine writes to its own dirs.
+    # zinit runs plugin build hooks: confine writes to its own dirs and egress to GitHub.
     "srt/zinit.json".text = srtSettings {
+      allowedHosts = [
+        "github.com"
+        "githubusercontent.com"
+      ];
       allowWrite = [
         "~/.local/share/zsh"
         "~/.cache/zsh"
         "~/.cache/mise"
       ];
       # Agent state: Neovim's sidekick needs it, zinit does not.
+      # Include both symlink paths and ~/dotfiles targets.
       extraDenyRead = [
         "~/.claude"
         "~/.codex"
+        "~/.gemini"
         "~/.config/claude"
         "~/.config/codex"
-        "~/.gemini/antigravity-cli"
         "~/.config/antigravity-cli"
+        "~/dotfiles/.config/claude"
+        "~/dotfiles/.config/codex"
+        "~/dotfiles/.config/antigravity-cli"
       ];
     };
   };
