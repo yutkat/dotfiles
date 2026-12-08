@@ -47,6 +47,8 @@
     swappy
     pyprland
     brightnessctl
+    playerctl
+    wf-recorder
     adwaita-icon-theme
     gnome-themes-extra
     pulseaudio

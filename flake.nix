@@ -72,7 +72,7 @@
           inherit (specialArgs) username;
         in
         home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs { inherit (hostAttrs) system; };
+          pkgs = nixpkgs.legacyPackages.${hostAttrs.system};
           modules = [
             ./home-manager/home.nix
             # Standalone only: the NixOS module derives these from users.users.

@@ -1,5 +1,7 @@
 {
+  lib,
   pkgs,
+  enableGui,
   username,
   hostname,
   ...
@@ -7,11 +9,13 @@
 
 {
   imports = [
+    ./modules/virtualisation.nix
+  ]
+  ++ lib.optionals enableGui [
     ./modules/audio.nix
     ./modules/desktop.nix
     ./modules/fonts.nix
     ./modules/i18n.nix
-    ./modules/virtualisation.nix
   ];
 
   # Bootloader.
@@ -33,10 +37,7 @@
   services.fwupd.enable = true;
 
   security.polkit.enable = true;
-  security.sudo = {
-    enable = true;
-    wheelNeedsPassword = false;
-  };
+  security.sudo.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.${username} = {

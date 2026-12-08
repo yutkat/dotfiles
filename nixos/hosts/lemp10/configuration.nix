@@ -11,4 +11,5 @@
     "usbcore.autosuspend=-1"
   ];
   hardware.system76.enableAll = true;
+  security.sudo.wheelNeedsPassword = false;
 }
