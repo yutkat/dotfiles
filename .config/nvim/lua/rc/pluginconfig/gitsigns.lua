@@ -38,8 +38,8 @@ require("gitsigns").setup({
 		end, { desc = "Prev hunk (staged and unstaged)" })
 
 		-- Actions
-		map({ "n", "v" }, "[_Git]hs", ":Gitsigns stage_hunk<CR>")
-		map({ "n", "v" }, "[_Git]hr", ":Gitsigns reset_hunk<CR>")
+		map("n", "[_Git]hs", ":Gitsigns stage_hunk<CR>")
+		map("n", "[_Git]hr", ":Gitsigns reset_hunk<CR>")
 		map("n", "[_Git]hS", gs.stage_buffer)
 		map("n", "[_Git]hu", gs.stage_hunk)
 		map("n", "[_Git]hR", gs.reset_buffer)
