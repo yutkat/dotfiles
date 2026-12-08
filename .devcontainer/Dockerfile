@@ -1,4 +1,4 @@
-FROM node:24
+FROM node:26
 
 ARG TZ
 ARG CURRENT_DIR=/workspace
