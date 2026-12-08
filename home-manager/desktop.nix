@@ -7,6 +7,16 @@
       Description = "Elephant data provider daemon for Walker";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
+      # Skip cleanly on hosts where elephant is not installed instead of crash-looping.
+      ConditionFileIsExecutable = [
+        "|%h/.nix-profile/bin/elephant"
+        "|/etc/profiles/per-user/%u/bin/elephant"
+        "|/run/current-system/sw/bin/elephant"
+        "|%h/.local/bin/elephant"
+        "|/usr/local/bin/elephant"
+        "|/usr/bin/elephant"
+        "|/bin/elephant"
+      ];
     };
     Service = {
       Type = "simple";
