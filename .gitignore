@@ -11,7 +11,6 @@
 /.config/espanso/user/**
 /.config/gh/**
 !/.config/gh/config.yml
-!/.config/pet/snippet.toml
 
 ### neovim
 /.config/nvim/plugin/**
@@ -22,7 +21,6 @@ nvim.log
 
 ### zsh
 !/.zshenv
-/.zfunc/**
 /.config/zsh/*.local/**
 /.config/zsh/.zcompdump
 /.config/zsh/.zcompdump.*
@@ -89,18 +87,11 @@ nvim.log
 !/.shuck.toml
 
 ## AI
-!/CLAUDE.md
 !/.claude/
+/.claude/**
 !/.claude/settings.json
-# Claude Code sandbox overlays these protected paths with /dev/null mounts
-/.claude/commands
-/.claude/hooks
-/.claude/launch.json
-/.claude/loop.md
-/.claude/output-styles
-/.claude/routines
-/.claude/scheduled_tasks.json
-/.claude/workflows
+!/.claude/skills/
+!/.claude/skills/**
 /.config/claude/**
 !/.config/claude/settings.json
 !/.config/claude/keybindings.json
@@ -119,8 +110,7 @@ nvim.log
 !/.config/codex/config.toml
 /.config/antigravity-cli/**
 !/.config/antigravity-cli/settings.base.json
-/.config/opencode/*.bak
-/.config/opencode/package-lock.json
+/.config/opencode/**
 !/AGENTS.md
 !/.devcontainer/
 !/.devcontainer/**
