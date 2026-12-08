@@ -2,6 +2,9 @@
 set -euo pipefail # Exit on error, undefined vars, and pipeline failures
 IFS=$'\n\t'       # Stricter word splitting
 
+# Preserve Docker embedded DNS NAT rules before flushing nat.
+DOCKER_DNS_RULES=$(iptables-save -t nat | grep "127\.0\.0\.11" || true)
+
 # Flush existing rules and delete existing ipsets
 iptables -F
 iptables -X
@@ -11,15 +14,29 @@ iptables -t mangle -F
 iptables -t mangle -X
 ipset destroy allowed-domains 2>/dev/null || true
 
+if [ -n "$DOCKER_DNS_RULES" ]; then
+	echo "Restoring Docker DNS rules..."
+	iptables -t nat -N DOCKER_OUTPUT 2>/dev/null || true
+	iptables -t nat -N DOCKER_POSTROUTING 2>/dev/null || true
+	echo "$DOCKER_DNS_RULES" | xargs -L 1 iptables -t nat
+fi
+
+# Drop all non-loopback IPv6 traffic so IPv6 cannot bypass IPv4 rules.
+if command -v ip6tables >/dev/null 2>&1 && ip6tables -L >/dev/null 2>&1; then
+	ip6tables -F
+	ip6tables -X
+	ip6tables -P INPUT DROP
+	ip6tables -P FORWARD DROP
+	ip6tables -P OUTPUT DROP
+	ip6tables -A INPUT -i lo -j ACCEPT
+	ip6tables -A OUTPUT -o lo -j ACCEPT
+fi
+
 # First allow DNS and localhost before any restrictions
 # Allow outbound DNS
 iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
 # Allow inbound DNS responses
 iptables -A INPUT -p udp --sport 53 -j ACCEPT
-# Allow outbound SSH
-iptables -A OUTPUT -p tcp --dport 22 -j ACCEPT
-# Allow inbound SSH responses
-iptables -A INPUT -p tcp --sport 22 -m state --state ESTABLISHED -j ACCEPT
 # Allow localhost
 iptables -A INPUT -i lo -j ACCEPT
 iptables -A OUTPUT -o lo -j ACCEPT
@@ -27,9 +44,10 @@ iptables -A OUTPUT -o lo -j ACCEPT
 # Create ipset with CIDR support
 ipset create allowed-domains hash:net
 
-# Fetch GitHub meta information and aggregate + add their IP ranges
+# Fetch GitHub meta information and aggregate + add their IPv4 ranges
+# (includes .git for SSH to GitHub without allowing arbitrary port 22 egress).
 echo "Fetching GitHub IP ranges..."
-gh_ranges=$(curl -s https://api.github.com/meta)
+gh_ranges=$(curl -fsS https://api.github.com/meta)
 if [ -z "$gh_ranges" ]; then
 	echo "ERROR: Failed to fetch GitHub IP ranges"
 	exit 1
@@ -47,18 +65,20 @@ while read -r cidr; do
 		exit 1
 	fi
 	echo "Adding GitHub range $cidr"
-	ipset add allowed-domains "$cidr"
-done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
+	ipset add -exist allowed-domains "$cidr"
+done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[] | select(contains(":") | not)' | aggregate -q)
 
-# Resolve and add other allowed domains
+# Resolve and add other allowed domains (aligned with home-manager/egress-hosts.nix).
 for domain in \
 	"registry.npmjs.org" \
 	"api.anthropic.com" \
-	"sentry.io" \
-	"statsig.anthropic.com" \
-	"statsig.com"; do
+	"pypi.org" \
+	"files.pythonhosted.org" \
+	"crates.io" \
+	"static.crates.io" \
+	"plugins.dprint.dev"; do
 	echo "Resolving $domain..."
-	ips=$(dig +short A "$domain")
+	ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}')
 	if [ -z "$ips" ]; then
 		echo "ERROR: Failed to resolve $domain"
 		exit 1
@@ -70,7 +90,7 @@ for domain in \
 			exit 1
 		fi
 		echo "Adding $ip for $domain"
-		ipset add allowed-domains "$ip"
+		ipset add -exist allowed-domains "$ip"
 	done < <(echo "$ips")
 done
 
