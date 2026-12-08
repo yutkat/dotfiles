@@ -18,9 +18,10 @@ jobs:
     # Installs every mise tool, which can take a while.
     timeout-minutes: 60
     steps:
-      # Only provides the local composite action; it clones the repository for
-      # the test user itself.
+      # Only provides the local composite action and workspace copy for `test`.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotfiles
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
