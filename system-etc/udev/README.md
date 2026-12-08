@@ -6,4 +6,4 @@ sudo udevadm hwdb --update
 sudo udevadm control --reload-rules
 
 sudo udevadm trigger
-````
+```

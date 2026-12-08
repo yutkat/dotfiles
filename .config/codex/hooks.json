@@ -1,14 +1,14 @@
 {
-	"hooks": {
-		"Stop": [
-			{
-				"hooks": [
-					{
-						"type": "command",
-						"command": "~/.codex/scripts/copy-marked-block.sh 2>/dev/null || true"
-					}
-				]
-			}
-		]
-	}
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.codex/scripts/copy-marked-block.sh 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -232,7 +232,7 @@ If you do not want to dirty your home directory
 
    ```bash
    ./install.sh --single
-    exec bash
+   exec bash
    ```
 
 5. Setup (installing tools)
