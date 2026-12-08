@@ -81,5 +81,6 @@ $env.CDPATH = [~ .. ~/* ~/.config]
 
 # cd up N levels
 def --env up [n: int = 1] {
+  if $n <= 0 { return }
   cd (1..$n | each { ".." } | path join)
 }

@@ -134,15 +134,18 @@ end)
 -- Panes started by `wezterm ssh` (see function.zsh) set production=1. Override
 -- only once: this runs on every status update and each override reloads config.
 local function update_window_background(window, pane)
-	if pane:get_user_vars().production ~= "1" then
-		return
-	end
+	local is_prod = pane:get_user_vars().production == "1"
 	local overrides = window:get_config_overrides() or {}
-	if overrides.color_scheme == "OneHalfDark" then
-		return
+	if is_prod then
+		if overrides.color_scheme == "OneHalfDark" then
+			return
+		end
+		overrides.color_scheme = "OneHalfDark"
+		window:set_config_overrides(overrides)
+	elseif overrides.color_scheme == "OneHalfDark" then
+		overrides.color_scheme = nil
+		window:set_config_overrides(overrides)
 	end
-	overrides.color_scheme = "OneHalfDark"
-	window:set_config_overrides(overrides)
 end
 
 ---@diagnostic disable-next-line: unused-function, unused-local

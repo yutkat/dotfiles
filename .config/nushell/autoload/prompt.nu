@@ -1,9 +1,11 @@
 # Prompt with git status; one `git status` call per prompt, no external prompt binary.
 def prompt-git [] {
+  if (which git | is-empty) { return "" }
   let r = (^git --no-optional-locks status --porcelain=v2 --branch | complete)
   if $r.exit_code != 0 { return "" }
   let lines = ($r.stdout | lines)
-  let header = ($lines | where ($it | str starts-with "# ") | parse "# branch.{key} {value}" | transpose -r -d)
+  let header_rows = ($lines | where ($it | str starts-with "# ") | parse "# branch.{key} {value}")
+  let header = if ($header_rows | is-empty) { {} } else { $header_rows | transpose -r -d }
   let branch = if ($header.head? | default "(detached)") == "(detached)" {
     $header.oid? | default "" | str substring 0..6
   } else { $header.head }
@@ -30,7 +32,7 @@ def prompt-git [] {
 
 def prompt-dir [] {
   let home = $nu.home-dir
-  let dir = if ($env.PWD | str starts-with $home) {
+  let dir = if $env.PWD == $home or ($env.PWD | str starts-with $"($home)/") {
     $env.PWD | str replace $home "~"
   } else { $env.PWD }
   $"(ansi blue_bold)($dir)(ansi reset)"

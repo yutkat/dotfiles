@@ -48,17 +48,41 @@
     "deny": [
       "Bash(sudo:*)",
       "Bash(rm:*)",
-      "Bash(git push:*)",
+      "Bash(git add:*)",
+      "Bash(git am:*)",
+      "Bash(git apply:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git checkout:*)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git clean:*)",
       "Bash(git commit:*)",
-      "Bash(git reset:*)",
+      "Bash(git fetch:*)",
+      "Bash(git merge:*)",
+      "Bash(git mv:*)",
+      "Bash(git pull:*)",
+      "Bash(git push:*)",
       "Bash(git rebase:*)",
+      "Bash(git reset:*)",
+      "Bash(git restore:*)",
+      "Bash(git revert:*)",
+      "Bash(git rm:*)",
+      "Bash(git stash:*)",
+      "Bash(git switch:*)",
+      "Bash(git tag -d:*)",
+      "Bash(git update-ref:*)",
       "Read(.env*)",
+      "Read(**/.env*)",
       "Read(*.pem)",
+      "Read(**/*.pem)",
       "Read(id_rsa)",
+      "Read(**/id_rsa)",
       "Read(id_ed25519)",
+      "Read(**/id_ed25519)",
       "Read(**/*.key)",
       "Read(**/*key.pem)",
+      "Read(**/secrets/**)",
       "Edit(.env*)",
+      "Edit(**/.env*)",
       "Edit(**/secrets/**)",
       "Bash(curl:*)",
       "Bash(wget:*)",
@@ -80,7 +104,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -n \"$TTY\" ] && printf '\\a' > \"$TTY\""
+            "command": "[ -n \"$TTY\" ] && [ -w \"$TTY\" ] && printf '\\a' > \"$TTY\" || true"
           }
         ]
       }
@@ -91,7 +115,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -n \"$TTY\" ] && printf '\\a' > \"$TTY\""
+            "command": "[ -n \"$TTY\" ] && [ -w \"$TTY\" ] && printf '\\a' > \"$TTY\" || true"
           },
           {
             "type": "command",
@@ -393,7 +417,6 @@
       }
     }
   },
-  "autoUpdatesChannel": "latest",
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
