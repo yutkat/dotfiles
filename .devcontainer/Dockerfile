@@ -7,7 +7,7 @@ ENV TZ="$TZ"
 ENV CURRENT_DIR=${CURRENT_DIR}
 
 # Install basic development tools and iptables/ipset
-RUN apt update && apt install -y less \
+RUN apt-get update && apt-get install -y --no-install-recommends less \
   git \
   procps \
   sudo \
@@ -22,36 +22,34 @@ RUN apt update && apt install -y less \
   iproute2 \
   dnsutils \
   aggregate \
-  jq
+  jq \
+  && rm -rf /var/lib/apt/lists/*
 
 # Ensure default node user has access to /usr/local/share
-#RUN mkdir -p /usr/local/share/npm-global && \
-#  chown -R node:node /usr/local/share
-RUN mkdir -p /usr/local/share/npm-global
+RUN mkdir -p /usr/local/share/npm-global && \
+  chown -R node:node /usr/local/share
 
-# Persist bash history.
-RUN SNIPPET="export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
-  && mkdir /commandhistory \
-  && touch /commandhistory/.bash_history
-#  && chown -R $USERNAME /commandhistory
+# Persist shell history.
+RUN mkdir /commandhistory \
+  && touch /commandhistory/.zsh_history \
+  && chown -R node:node /commandhistory
 
 # Set `DEVCONTAINER` environment variable to help with orientation
 ENV DEVCONTAINER=true
 
 # Create workspace and config directories and set permissions
-#RUN mkdir -p /workspace /home/node/.claude && \
-#  chown -R node:node /workspace /home/node/.claude
-RUN mkdir -p ${CURRENT_DIR}
+RUN mkdir -p "${CURRENT_DIR}" /home/node/.claude && \
+  chown -R node:node "${CURRENT_DIR}" /home/node/.claude
 
-WORKDIR ${CURRENT_DIR}
+WORKDIR "${CURRENT_DIR}"
 
 RUN ARCH=$(dpkg --print-architecture) && \
   wget "https://github.com/dandavison/delta/releases/download/0.18.2/git-delta_0.18.2_${ARCH}.deb" && \
-  sudo dpkg -i "git-delta_0.18.2_${ARCH}.deb" && \
+  dpkg -i "git-delta_0.18.2_${ARCH}.deb" && \
   rm "git-delta_0.18.2_${ARCH}.deb"
 
 # Set up non-root user
-#USER node
+USER node
 
 # Install global packages
 ENV NPM_CONFIG_PREFIX=/usr/local/share/npm-global
@@ -66,7 +64,7 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
   -p fzf \
   -a "source /usr/share/doc/fzf/examples/key-bindings.zsh" \
   -a "source /usr/share/doc/fzf/examples/completion.zsh" \
-  -a "export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
+  -a "export HISTFILE=/commandhistory/.zsh_history && setopt INC_APPEND_HISTORY" \
   -x
 
 # Install Claude
@@ -75,8 +73,7 @@ RUN npm install -g @anthropic-ai/claude-code
 # Copy and set up firewall script
 COPY init-firewall.sh /usr/local/bin/
 USER root
-RUN chmod +x /usr/local/bin/init-firewall.sh
-#RUN chmod +x /usr/local/bin/init-firewall.sh && \
-#  echo "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/node-firewall && \
-#  chmod 0440 /etc/sudoers.d/node-firewall
-#USER node
+RUN chmod +x /usr/local/bin/init-firewall.sh && \
+  echo "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/node-firewall && \
+  chmod 0440 /etc/sudoers.d/node-firewall
+USER node
