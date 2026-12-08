@@ -18,7 +18,7 @@ source "$ZPLG_HOME/bin/zinit.zsh"
 autoload -Uz _zinit
 ((${+_comps})) && _comps[zinit]=_zinit # shuck: ignore=C006 # zinit is an assoc-array key here
 
-zinit lucid \
+zinit wait'0' lucid \
 	light-mode for "$ZHOMEDIR/rc/myplugins/preload_command_config.zsh"
 # mise activate costs ~55ms, so defer it; the ${commands[...]} checks below
 # find mise tools through the shims dir added to PATH in .zshenv
@@ -88,7 +88,7 @@ zinit wait'0' lucid \
 #--------------------------------#
 # fzf
 #--------------------------------#
-zinit wait'1a' lucid \
+zinit wait'1a' lucid has'fzf' \
 	is-snippet for "$ZHOMEDIR/rc/pluginconfig/fzf_atload.zsh"
 
 #--------------------------------#
