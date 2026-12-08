@@ -51,7 +51,7 @@ jobs:
       - name: Restore and save Nix store
         uses: nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-flake-check-${{ runner.os }}-${{ hashFiles('**/*.nix', 'flake.lock') }}
+          primary-key: nix-flake-check-${{ runner.os }}-${{ hashFiles('**/*.nix', 'flake.lock', '.config/claude/settings.json', '.config/vivaldi-stable.conf', 'system-etc/udev/hwdb.d/90-keyboard-layout.hwdb', 'system-etc/greetd/regreet.css') }}
           restore-prefixes-first-match: nix-flake-check-${{ runner.os }}-
           gc-max-store-size-linux: 4G
           purge: true

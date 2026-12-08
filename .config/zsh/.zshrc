@@ -65,6 +65,10 @@ source "$ZRCDIR/post_load.zsh"
 source-safe "$ZHOMEDIR/.zshrc.local"
 
 if [ -n "$ZSHRC_CI_TEST" ]; then
+	# Run scheduled Turbo (`wait`) plugins synchronously so CI installs and verifies them.
+	if (($+functions[@zinit-scheduler])); then
+		@zinit-scheduler burst
+	fi
 	echo "zshrc load complete"
 	exit
 fi
