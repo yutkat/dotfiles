@@ -94,7 +94,7 @@
   add-tracked-files = add -u
   wip = !git add --all && git commit -m 'wip'
   recommit = "!f() { msg=$(git log --format=%B -1 HEAD); git diff --cached --quiet && { echo 'nothing staged' >&2; return 1; }; git commit --amend -m \"$msg\"; }; f"
-  merged = "!f() { def=$(basename \"$(git symbolic-ref --short refs/remotes/origin/HEAD)\"); git branch --merged | grep -v -F \"$def\" | grep -v '*' | sed 's/^..//'; }; f"
+  merged = "!f() { def=$(basename \"$(git symbolic-ref --short refs/remotes/origin/HEAD)\"); git branch --merged | grep -v '^[+*]' | sed 's/^..//' | grep -v -x -F \"$def\"; }; f"
   update = !git pull --rebase origin "$(basename "$(git symbolic-ref --short refs/remotes/origin/HEAD)")" && git log -1 --oneline
   logline = log --oneline --stat --branches
   ll = log --pretty=format:\"%C(yellow)%h%Cred%d\\\\ %Creset%s%Cblue\\\\ [%cn]\" --decorate --numstat

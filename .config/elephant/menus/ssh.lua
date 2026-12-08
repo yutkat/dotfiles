@@ -16,7 +16,7 @@ function GetEntries()
 					Text = hostname,
 					Subtext = "ssh host",
 					Value = hostname,
-					Icon = ssh_config,
+					Icon = "applications-other",
 				})
 			end
 		end

@@ -23,7 +23,7 @@ multi_agent_v2 = false
 experimental_mode = true
 
 [tui]
-status_line = ["model-with-reasoning", "context-remaining", "current-dir", "model", "project-name", "git-branch", "context-used", "five-hour-limit", "reasoning", "run-state", "fast-mode"]
+status_line = ["model-with-reasoning", "context-remaining", "current-dir", "project-name", "git-branch", "context-used", "five-hour-limit", "run-state", "fast-mode"]
 theme = "nord"
 animations = true
 status_line_use_colors = true
