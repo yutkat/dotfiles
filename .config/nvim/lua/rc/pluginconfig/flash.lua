@@ -56,9 +56,10 @@ require("flash").setup({
 			},
 		},
 		-- options used when flash is activated through
-		-- `f`, `F`, `t`, `T`, `;` and `,` motions
+		-- `f`, `F`, `t`, `T` motions (omit `;` and `,` which are [_Lsp] and [_SubLeader])
 		char = {
 			enabled = true,
+			keys = { "f", "F", "t", "T" },
 			multi_line = false,
 			search = { wrap = false },
 			highlight = { backdrop = true, groups = { label = "", backdrop = "" } },

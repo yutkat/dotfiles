@@ -32,7 +32,7 @@ vim.api.nvim_set_keymap("n", "m", "[_Make]", {})
 -- [_FuzzyFinder]
 vim.keymap.set({ "n", "x" }, "z", "<Nop>", { noremap = true, silent = true })
 vim.api.nvim_set_keymap("n", "z", "[_FuzzyFinder]", {})
-vim.api.nvim_set_keymap("v", "z", "[_FuzzyFinder]", {})
+vim.api.nvim_set_keymap("x", "z", "[_FuzzyFinder]", {})
 vim.keymap.set("n", "Z", "<Nop>", { noremap = true, silent = true })
 -- switch buffer
 vim.keymap.set("n", "H", "<Nop>", { noremap = true, silent = true })
@@ -586,11 +586,11 @@ vim.keymap.set("n", "N", "'nN'[v:searchforward]", { noremap = true, silent = tru
 vim.keymap.set("c", "<C-s>", "<HOME><Bslash><lt><END><Bslash>>", { noremap = true, silent = false })
 vim.keymap.set("c", "<C-d>", "<HOME><Del><Del><END><BS><BS>", { noremap = true, silent = false })
 
--- Edit macro
+-- Edit macro (uses <C-c> to match vim.o.cedit below)
 vim.keymap.set(
 	"n",
 	"[_SubLeader]me",
-	":<C-r><C-r>='let @'. v:register .' = '. string(getreg(v:register))<CR><C-f><left>",
+	":<C-r><C-r>='let @'. v:register .' = '. string(getreg(v:register))<CR><C-c><left>",
 	{ noremap = true, silent = true }
 )
 
@@ -702,7 +702,8 @@ vim.keymap.set("c", "<S-Enter>", function()
 		vim.bo.swapfile = false
 		vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(output, "\n"))
 	end)
-	return "<C-c>"
+	-- Return <Esc> rather than <C-c>, because vim.o.cedit = "<C-c>" opens cmdwin.
+	return "<Esc>"
 end, { expr = true, desc = "Redirect cmdline output" })
 
 -- Hover (built-in LSP, replaces hover.nvim)

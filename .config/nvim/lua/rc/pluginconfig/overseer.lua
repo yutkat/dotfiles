@@ -1,15 +1,8 @@
-require("overseer").setup({
+local overseer = require("overseer")
+overseer.setup({
 	-- The default (true) requires nvim-dap here and defeats its lazy loading;
 	-- nvim-dap.lua calls enable_dap() once it is actually loaded.
 	dap = false,
-	task_list = {
-		bindings = {
-			["<Tab>"] = "IncreaseDetail",
-			["<S-Tab>"] = "DecreaseDetail",
-			["gh"] = "IncreaseAllDetail",
-			["gl"] = "DecreaseAllDetail",
-		},
-	},
 })
 local previous_cmd = ""
 local previous_win = nil
@@ -18,14 +11,14 @@ vim.api.nvim_create_user_command("T", function(param)
 	if previous_win and vim.api.nvim_win_is_valid(previous_win) then
 		vim.api.nvim_win_close(previous_win, true)
 	end
-	-- vim.cmd("OverseerOpen!")
-	vim.cmd("OverseerRunCmd " .. param.args)
-	vim.cmd("OverseerQuickAction open hsplit")
+	local task = overseer.new_task({ cmd = param.args })
+	task:start()
+	overseer.run_action(task, "open hsplit")
 	vim.cmd("resize 30")
 	previous_win = vim.api.nvim_get_current_win()
 	vim.cmd.wincmd({ args = { "p" }, mods = { noautocmd = true } })
 	previous_cmd = param.args
-end, { nargs = "?", force = true })
+end, { nargs = "+", complete = "shellcmdline", force = true })
 
 -- local opts = { module = "shell" }
 -- local hook = function(task_defn, util)
