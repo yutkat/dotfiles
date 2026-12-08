@@ -12,46 +12,85 @@ cmd="$1"
 shift
 cmd_args=("$@")
 
+one_shot_flags=""
+one_shot_cmds=""
+valued_flags=""
+
 case "$cmd" in
 claude)
-	one_shot=" -p --print -h --help -v --version auth auto-mode doctor gateway import install logs mcp plugin plugins
-		project respawn rm setup-token stop kill ultrareview update upgrade "
+	one_shot_flags=" -p --print -h --help -v --version "
+	one_shot_cmds=" auth auto-mode doctor gateway import install logs mcp plugin plugins project respawn rm setup-token stop kill ultrareview update upgrade "
+	valued_flags=" -m --model --effort --permission-mode --output-format --input-format --system-prompt --append-system-prompt --add-dir --agent --agents --mcp-config --settings --setting-sources --allowedTools --allowed-tools --disallowedTools --disallowed-tools --tools --fallback-model --max-turns --max-budget-usd -r --resume --session-id -n --name -w --worktree --from-pr --betas --plugin-dir --debug-file --json-schema "
 	;;
 codex)
-	one_shot=" -h --help -V --version exec e review login logout mcp plugin app-server remote-control completion update
-		doctor sandbox debug apply a queue archive delete migrate-rollouts unarchive exec-server features help "
+	one_shot_flags=" -h --help -V --version "
+	one_shot_cmds=" exec e review login logout mcp plugin app-server remote-control completion update doctor sandbox debug apply a queue archive delete migrate-rollouts unarchive exec-server features help "
+	valued_flags=" -c --config -i --image -m --model -p --profile -a --ask-for-approval -s --sandbox -C --cd --add-dir --local-provider "
 
 	# Profiles require embedded mode; request it explicitly to avoid a fallback warning.
 	daemon_args=(--no-daemon)
 	has_profile=0
-	# The last matching subcommand decides.
 	use_local=1
-	for arg in "$@"; do
-		case "$arg" in
-		--no-daemon) daemon_args=() ;;
-		-p | --profile | --profile=*) has_profile=1 ;;
-		login | logout | plugin | mcp-server | app-server | remote-control | completion | update | doctor | features | help | apply | cloud | exec-server | debug)
-			use_local=0
-			;;
-		prompt-input) use_local=1 ;;
-		esac
-	done
-	if [ "$has_profile" = 1 ]; then
-		cmd_args=("${daemon_args[@]}" "$@")
-	elif [ "$use_local" = 1 ]; then
-		cmd_args=("${daemon_args[@]}" --profile local "$@")
-	fi
-	;;
-agy)
-	one_shot=" -h --help -v -V --version -p --prompt models agents agent update upgrade help login logout auth doctor completion "
-	agy_settings="${XDG_CONFIG_HOME:-$HOME/.config}/antigravity-cli/settings.base.json"
-	has_settings=0
-	use_settings=1
+	seen_pos=0
 	skip_next=0
 	for arg in "$@"; do
 		if [ "$skip_next" = 1 ]; then
 			skip_next=0
 			continue
+		fi
+		if [ "$arg" = "--" ]; then
+			break
+		fi
+		case "$arg" in
+		--no-daemon) daemon_args=() ;;
+		-p | --profile)
+			has_profile=1
+			skip_next=1
+			;;
+		--profile=*) has_profile=1 ;;
+		-h | --help | -V | --version)
+			use_local=0
+			;;
+		-c | --config | -i | --image | -m | --model | -a | --ask-for-approval | -s | --sandbox | -C | --cd | --add-dir | --local-provider)
+			skip_next=1
+			;;
+		-*) ;;
+		*)
+			if [ "$seen_pos" = 0 ]; then
+				seen_pos=1
+				case "$arg" in
+				login | logout | mcp | plugin | mcp-server | app-server | remote-control | completion | update | doctor | features | help | apply | a | cloud | exec-server | debug | archive | delete | migrate-rollouts | unarchive | queue)
+					use_local=0
+					;;
+				esac
+			fi
+			;;
+		esac
+	done
+	if [ "$use_local" = 1 ]; then
+		if [ "$has_profile" = 1 ]; then
+			cmd_args=("${daemon_args[@]}" "$@")
+		else
+			cmd_args=("${daemon_args[@]}" --profile local "$@")
+		fi
+	fi
+	;;
+agy)
+	one_shot_flags=" -h --help -v -V --version -p --prompt "
+	one_shot_cmds=" models agents agent update upgrade help login logout auth doctor completion "
+	valued_flags=" --settings -p --prompt --model --effort --mode --agent --add-dir --conversation --cwd "
+	agy_settings="${XDG_CONFIG_HOME:-$HOME/.config}/antigravity-cli/settings.base.json"
+	has_settings=0
+	use_settings=1
+	seen_pos=0
+	skip_next=0
+	for arg in "$@"; do
+		if [ "$skip_next" = 1 ]; then
+			skip_next=0
+			continue
+		fi
+		if [ "$arg" = "--" ]; then
+			break
 		fi
 		case "$arg" in
 		--settings)
@@ -62,17 +101,25 @@ agy)
 		-p | --prompt | --model | --effort | --mode | --agent | --add-dir | --conversation | --cwd)
 			skip_next=1
 			;;
-		-h | --help | -v | -V | --version | models | agents | agent | update | upgrade | help | login | logout | auth | doctor | completion)
+		-h | --help | -v | -V | --version)
 			use_settings=0
+			;;
+		-*) ;;
+		*)
+			if [ "$seen_pos" = 0 ]; then
+				seen_pos=1
+				case "$arg" in
+				models | agents | agent | update | upgrade | help | login | logout | auth | doctor | completion)
+					use_settings=0
+					;;
+				esac
+			fi
 			;;
 		esac
 	done
 	if [ "$has_settings" = 0 ] && [ "$use_settings" = 1 ] && [ -f "$agy_settings" ]; then
 		cmd_args=(--settings "$agy_settings" "$@")
 	fi
-	;;
-*)
-	one_shot=""
 	;;
 esac
 
@@ -83,23 +130,53 @@ command "$cmd" "${cmd_args[@]}" || status=$?
 
 if [ -t 1 ]; then
 	clear=1
+	seen_pos=0
+	skip_next=0
 	for arg in "$@"; do
-		case "$one_shot" in
-		*[[:space:]]"$arg"[[:space:]]*)
+		if [ "$skip_next" = 1 ]; then
+			skip_next=0
+			continue
+		fi
+		if [ "$arg" = "--" ]; then
+			break
+		fi
+		if [ -z "$arg" ]; then
+			continue
+		fi
+		case "$one_shot_flags" in
+		*" $arg "*)
 			clear=0
 			break
 			;;
 		esac
+		case "$valued_flags" in
+		*" $arg "*)
+			skip_next=1
+			continue
+			;;
+		esac
 		case "$arg" in
 		-*) ;;
-		*) break ;;
+		*)
+			if [ "$seen_pos" = 0 ]; then
+				seen_pos=1
+				case "$one_shot_cmds" in
+				*" $arg "*)
+					clear=0
+					break
+					;;
+				esac
+			fi
+			;;
 		esac
 	done
 	if [ "$clear" = 1 ]; then
 		# Scroll the screen into scrollback instead of erasing it.
 		rows=$(stty size </dev/tty 2>/dev/null | cut -d ' ' -f 1) || rows=""
-		printf '%*s' "${rows:-0}" '' | tr ' ' '\n'
-		printf '\e[H'
+		if [[ "$rows" =~ ^[1-9][0-9]*$ ]]; then
+			printf '%*s' "$rows" '' | tr ' ' '\n'
+			printf '\e[H'
+		fi
 	fi
 fi
 
