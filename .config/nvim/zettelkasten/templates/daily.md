@@ -1,4 +1,4 @@
 ---
-title: {{hdate}}
+title: {{date}}
 ---
 

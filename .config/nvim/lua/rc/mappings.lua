@@ -14,9 +14,10 @@
 -- lmap / lnoremap  |    -   |   @    |    @    |   -    |   -    |    -     |    -     |    @     |
 ---------------------------------------------------------------------------------------------------+
 -- custom leader
-vim.keymap.set({ "n", "x" }, "[_SubLeader]", "<Nop>", { noremap = true, silent = true })
+vim.keymap.set({ "n", "x", "o" }, "[_SubLeader]", "<Nop>", { noremap = true, silent = true })
 vim.api.nvim_set_keymap("n", ",", "[_SubLeader]", {})
 vim.api.nvim_set_keymap("x", ",", "[_SubLeader]", {})
+vim.api.nvim_set_keymap("o", ",", "[_SubLeader]", {})
 -- [_Lsp]
 vim.keymap.set("n", ";", "<Nop>", { noremap = true, silent = true })
 vim.api.nvim_set_keymap("n", ";", "[_Lsp]", {})
@@ -207,18 +208,11 @@ vim.keymap.set("n", "gM", "M", { noremap = true, silent = true })
 vim.keymap.set("n", "gL", "L", { noremap = true, silent = true })
 
 -- function key
-vim.keymap.set({ "i", "c", "t" }, "<F1>", "<Esc><F1>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F2>", "<Esc><F2>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F3>", "<Esc><F3>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F4>", "<Esc><F4>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F5>", "<Esc><F5>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F6>", "<Esc><F6>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F7>", "<Esc><F7>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F8>", "<Esc><F8>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F9>", "<Esc><F9>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F10>", "<Esc><F10>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F11>", "<Esc><F11>", { noremap = true, silent = true })
-vim.keymap.set({ "i", "c", "t" }, "<F12>", "<Esc><F12>", { noremap = true, silent = true })
+for i = 1, 12 do
+	local key = "<F" .. i .. ">"
+	vim.keymap.set({ "i", "c" }, key, "<Esc>" .. key, { remap = true, silent = true })
+	vim.keymap.set("t", key, "<C-\\><C-n>" .. key, { remap = true, silent = true })
+end
 
 vim.keymap.set({ "n", "x" }, "<F13>", "<S-F1>", { noremap = true, silent = true })
 vim.keymap.set({ "n", "x" }, "<F14>", "<S-F2>", { noremap = true, silent = true })
@@ -658,14 +652,10 @@ vim.keymap.set("x", "[_SubLeader]]", "i]o``", { noremap = true, silent = true })
 vim.keymap.set("x", "[_SubLeader](", "i)``", { noremap = true, silent = true })
 vim.keymap.set("x", "[_SubLeader]{", "i}``", { noremap = true, silent = true })
 vim.keymap.set("x", "[_SubLeader][", "i]``", { noremap = true, silent = true })
-vim.keymap.set("n", "d[_SubLeader]]", "vi]o``d", { noremap = true, silent = true })
-vim.keymap.set("n", "d[_SubLeader](", "vi)o``d", { noremap = true, silent = true })
-vim.keymap.set("n", "d[_SubLeader]{", "vi}o``d", { noremap = true, silent = true })
-vim.keymap.set("n", "d[_SubLeader][", "vi]o``d", { noremap = true, silent = true })
-vim.keymap.set("n", "c[_SubLeader]]", "vi]o``c", { noremap = true, silent = true })
-vim.keymap.set("n", "c[_SubLeader](", "vi)o``c", { noremap = true, silent = true })
-vim.keymap.set("n", "c[_SubLeader]{", "vi}o``c", { noremap = true, silent = true })
-vim.keymap.set("n", "c[_SubLeader][", "vi]o``c", { noremap = true, silent = true })
+vim.keymap.set("o", "[_SubLeader]]", "<Cmd>normal! vi]o``<CR>", { noremap = true, silent = true })
+vim.keymap.set("o", "[_SubLeader](", "<Cmd>normal! vi)o``<CR>", { noremap = true, silent = true })
+vim.keymap.set("o", "[_SubLeader]{", "<Cmd>normal! vi}o``<CR>", { noremap = true, silent = true })
+vim.keymap.set("o", "[_SubLeader][", "<Cmd>normal! vi]o``<CR>", { noremap = true, silent = true })
 
 -- control code
 vim.keymap.set("i", "<C-q>", "<C-r>=nr2char(0x)<Left>", { noremap = true, silent = true })

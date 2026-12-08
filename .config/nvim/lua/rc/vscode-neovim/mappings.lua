@@ -26,6 +26,6 @@ vim.keymap.set("n", "L", "<Cmd>Tabnext<CR>", { noremap = true, silent = true })
 vim.keymap.set(
 	"n",
 	"<Leader>p",
-	"<<Cmd>call VSCodeNotify('workbench.action.quickOpen')<CR>>",
+	"<Cmd>call VSCodeNotify('workbench.action.quickOpen')<CR>",
 	{ noremap = true, silent = true }
 )

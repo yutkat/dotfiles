@@ -69,13 +69,30 @@ require("bufferline").setup({
 			elseif buffer_a and not buffer_b then
 				return false
 			end
-			return buffer_a.ordinal < buffer_b.ordinal
+			return buffer_a.id < buffer_b.id
 		end,
 	},
 })
+local function is_normal_buffer()
+	local ft = vim.bo.filetype
+	if ft == "qf" or ft == "Vista" or ft == "NvimTree" or ft == "coc-explorer" or ft == "diff" then
+		return false
+	end
+	local bt = vim.bo.buftype
+	return bt == "" or bt == "terminal"
+end
+
 vim.keymap.set("n", "<Leader>b", "<Cmd>BufferLinePick<CR>", { noremap = true, silent = true })
-vim.keymap.set("n", "H", "<Cmd>BufferLineCyclePrev<CR>", { noremap = true, silent = true })
-vim.keymap.set("n", "L", "<Cmd>BufferLineCycleNext<CR>", { noremap = true, silent = true })
+vim.keymap.set("n", "H", function()
+	if is_normal_buffer() then
+		vim.cmd("BufferLineCyclePrev")
+	end
+end, { noremap = true, silent = true })
+vim.keymap.set("n", "L", function()
+	if is_normal_buffer() then
+		vim.cmd("BufferLineCycleNext")
+	end
+end, { noremap = true, silent = true })
 vim.keymap.set("n", "@", "<Cmd>BufferLineMovePrev<CR>", { noremap = true, silent = true })
 vim.keymap.set("n", "#", "<Cmd>BufferLineMoveNext<CR>", { noremap = true, silent = true })
 vim.keymap.set("n", "<C-S-h>", "<Cmd>BufferLineMovePrev<CR>", { noremap = true, silent = true })
