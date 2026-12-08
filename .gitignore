@@ -110,6 +110,7 @@ nvim.log
 !/.config/codex/config.toml
 /.config/antigravity-cli/**
 !/.config/antigravity-cli/settings.base.json
+!/.config/antigravity-cli/keybindings.json
 /.config/opencode/**
 !/AGENTS.md
 !/.devcontainer/
