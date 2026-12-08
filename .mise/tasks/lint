@@ -3,10 +3,10 @@
 #MISE tools={"biome" = "latest", "github:ewhauser/shuck" = "latest", "github:NixOS/nixfmt" = "latest", "github:rhysd/actionlint" = "latest", "nushell" = "latest", "stylua" = "latest"}
 set -euo pipefail
 
-# Tracked shell scripts: *.sh, mise tasks, and extensionless files with a sh shebang
+# Tracked shell scripts: *.sh, *.zsh outside .config/zsh, mise tasks, and extensionless files with a sh shebang
 shell_scripts() {
-	git ls-files -z -- '*.sh' '.mise/tasks/*'
-	git ls-files -z -- ':(glob,exclude)**/*.*' ':(exclude).mise/tasks' |
+	git ls-files -z -- '*.sh' '*.zsh' ':(exclude).config/zsh/**' '.mise/tasks/*'
+	git ls-files -z -- ':(glob,exclude)**/*.*' ':(exclude).mise/tasks' ':(exclude).config/zsh/**' |
 		while IFS= read -r -d '' f; do
 			[ -f "$f" ] || continue
 			case "$(head -n 1 "$f")" in

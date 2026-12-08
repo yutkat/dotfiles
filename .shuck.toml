@@ -1,6 +1,7 @@
 [lint]
-# .zshrc and .zshenv have no .zsh extension; force the zsh dialect.
-per-file-shell = { ".zshenv" = "zsh", ".config/zsh/**" = "zsh" }
+# .zshrc, .zshenv, and extensionless zsh helpers have no .zsh extension; force the zsh dialect
+# without matching bash scripts under .config/zsh/scripts/.
+per-file-shell = { ".zshenv" = "zsh", ".config/zsh/.zshrc" = "zsh", ".config/zsh/rc/**" = "zsh", ".config/zsh/zfunc/**" = "zsh", ".config/zsh/completions/**" = "zsh", ".config/zsh/zkbd/**" = "zsh" }
 # C001: variables assigned for zsh/plugins to read
 # C002/C003: source paths are runtime-built; files are linted directly instead
 # C005: intentional deferred expansion (zinit ice strings, bash -c scripts)

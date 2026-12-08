@@ -21,7 +21,8 @@ run = [
   "mise self-update --yes",
   "mise outdated",
   "mise upgrade",
-  "mise run --output summary claude-install ::: dotfiles-apply ::: zsh-completions-sync",
+  "mise run --output summary claude-install ::: dotfiles-apply",
+  "mise run zsh-completions-sync",
   "mise prune --yes",
 ]
 

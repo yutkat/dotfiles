@@ -6,8 +6,9 @@
 set -eu
 
 jq -r '
-	((.workspace.current_dir // .cwd // "") | rtrimstr("/")) as $path |
+	((.workspace.current_dir // .cwd // "") | if . == "/" then "/" else rtrimstr("/") end) as $path |
 	(if $path == "" then ""
+	 elif $path == "/" then "/"
 	 elif $path == (env.HOME // "") then "~"
 	 else ($path | split("/") | last)
 	 end) as $dir |

@@ -3,4 +3,5 @@
 set -eu
 
 geometry=$(slurp)
+mkdir -p "$HOME/Pictures"
 exec wf-recorder -g "$geometry" -f "$HOME/Pictures/wf_$(date +%y%m%d-%H%M%S).mp4"

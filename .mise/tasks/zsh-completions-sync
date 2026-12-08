@@ -4,36 +4,61 @@ set -euo pipefail
 out=.config/zsh/completions.local
 mkdir -p "$out"
 
-bat --completion zsh >"$out"/_bat
-delta --generate-completion zsh >"$out"/_delta
-fd --gen-completions zsh >"$out"/_fd
-gh completion -s zsh >"$out"/_gh
+tmp=""
+trap '[ -n "$tmp" ] && rm -f "$tmp"' EXIT
+
+# Write atomically so a failed generator/download never leaves a 0-byte completion.
+write_completion() {
+	local name="$1"
+	shift
+	tmp=$(mktemp "$out/.tmp.XXXXXX")
+	"$@" >"$tmp"
+	if [ ! -s "$tmp" ]; then
+		echo "Empty completion generated for $name" >&2
+		exit 1
+	fi
+	mv -f "$tmp" "$out/$name"
+	tmp=""
+}
+
+write_completion _bat bat --completion zsh
+write_completion _delta delta --generate-completion zsh
+write_completion _fd fd --gen-completions zsh
+write_completion _gh gh completion -s zsh
 # mise is installed by mise.run, not Nix, so nothing else ships its completion.
-mise completion zsh >"$out"/_mise
-pet completion zsh >"$out"/_pet
-procs --gen-completion-out zsh >"$out"/_procs
-rg --generate complete-zsh >"$out"/_rg
-rip completions zsh >"$out"/_rip
-yq shell-completion zsh >"$out"/_yq
+write_completion _mise mise completion zsh
+write_completion _pet pet completion zsh
+write_completion _procs procs --gen-completion-out zsh
+write_completion _rg rg --generate complete-zsh
+write_completion _rip rip completions zsh
+write_completion _yq yq shell-completion zsh
 # ouch ships completions beside its binary in a platform-specific directory.
 cp "$(dirname "$(mise which ouch)")"/completions/_ouch "$out"/_ouch
 cp "$(mise where zoxide)"/completions/_zoxide "$out"/_zoxide
 cp "$(mise where aqua:tldr-pages/tlrc)"/completions/_tldr "$out"/_tldr
 # eza and ghq ship zsh completions only in their source repos, not in releases.
 # Pin both to the installed release tag; the default branch may document unreleased options.
-eza_tag=$(eza --version | grep -om1 'v[0-9][0-9.]*')
+eza_out=$(eza --version)
+eza_tag=""
+if [[ "$eza_out" =~ (v[0-9][0-9.]*) ]]; then
+	eza_tag="${BASH_REMATCH[1]}"
+fi
 [ -n "$eza_tag" ] || {
 	echo "Failed to detect eza version tag" >&2
 	exit 1
 }
-curl -fsSL "https://raw.githubusercontent.com/eza-community/eza/$eza_tag/completions/zsh/_eza" >"$out"/_eza
+write_completion _eza curl -fsSL "https://raw.githubusercontent.com/eza-community/eza/$eza_tag/completions/zsh/_eza"
 # Output is "ghq version X.Y.Z (rev:...)"; the rev hash can also contain digits.
-ghq_ver=$(ghq --version | sed -n 's/^ghq version \([0-9.]*\).*/\1/p')
+ghq_out=$(ghq --version)
+ghq_ver=""
+if [[ "$ghq_out" =~ ^ghq\ version\ ([0-9.]+) ]]; then
+	ghq_ver="${BASH_REMATCH[1]}"
+fi
 [ -n "$ghq_ver" ] || {
 	echo "Failed to detect ghq version" >&2
 	exit 1
 }
 ghq_tag="v$ghq_ver"
-curl -fsSL "https://raw.githubusercontent.com/x-motemen/ghq/$ghq_tag/misc/zsh/_ghq" >"$out"/_ghq
+write_completion _ghq curl -fsSL "https://raw.githubusercontent.com/x-motemen/ghq/$ghq_tag/misc/zsh/_ghq"
 # Regenerated files keep their names, so compinit would keep using the stale dump
 rm -f "${ZDOTDIR:-$HOME/.config/zsh}"/.zcompdump "${ZDOTDIR:-$HOME/.config/zsh}"/.zcompdump.zwc

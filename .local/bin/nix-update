@@ -12,7 +12,7 @@ if [ ! -f flake.nix ]; then
 	exit 1
 fi
 
-target_host="${1:-$(hostname)}"
+target_host="${1:-$(uname -n)}"
 
 if [ -f /etc/NIXOS ] || grep -q "ID=nixos" /etc/os-release 2>/dev/null; then
 	info "🐧 Detected NixOS environment."
@@ -25,9 +25,15 @@ if [ -f /etc/NIXOS ] || grep -q "ID=nixos" /etc/os-release 2>/dev/null; then
 else
 	info "💻 Detected Non-NixOS environment (Standalone Home Manager)."
 
-	info "1. Updating Nix daemon..."
-	sudo nix upgrade-nix
-	sudo systemctl restart nix-daemon
+	nix_bin=$(command -v nix)
+	if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ] && systemctl is-active --quiet nix-daemon 2>/dev/null; then
+		info "1. Updating Nix daemon..."
+		sudo "$nix_bin" upgrade-nix
+		sudo systemctl restart nix-daemon
+	else
+		info "1. Updating Nix..."
+		"$nix_bin" upgrade-nix
+	fi
 
 	info "2. Updating Flake lock file..."
 	nix flake update
