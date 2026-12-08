@@ -3,6 +3,10 @@ name: Install Test
 on:
   pull_request:
     branches: [main]
+  schedule:
+    # Weekly run to catch upstream installer/distro regressions.
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read

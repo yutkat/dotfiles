@@ -13,3 +13,7 @@ updates:
       all-dependencies:
         patterns:
           - "*"
+  - package-ecosystem: "docker"
+    directory: "/.devcontainer"
+    schedule:
+      interval: "weekly"

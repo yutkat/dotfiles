@@ -13,6 +13,11 @@ on:
       - ".config/nushell/**"
       - ".config/zsh/**"
       - ".zshenv"
+      - "flake.nix"
+      - "flake.lock"
+      - "home-manager/**"
+      - "mise.toml"
+      - "install.sh"
       - ".github/actions/setup-dotfiles/**"
       - ".github/scripts/benchmark.sh"
       - ".github/workflows/benchmark.yml"
@@ -37,9 +42,8 @@ jobs:
       - uses: ./.github/actions/setup-dotfiles
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          mise-install-args: neovim
-      - name: Install packages required benchmark
-        run: pacman -S --noconfirm time
+          # Include CLI tools that trigger zsh/nushell startup hooks alongside neovim.
+          mise-install-args: neovim eza fzf gh zoxide carapace aqua:knqyf263/pet
       - name: Run benchmark
         run: |
           sudo -u test bash -c '

@@ -12,6 +12,7 @@ permissions:
 jobs:
   check-neovim-plugins:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout Neovim config
         uses: actions/checkout@v7
@@ -23,6 +24,7 @@ jobs:
 
   check-zinit-plugins:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout dotfiles
         uses: actions/checkout@v7
@@ -33,7 +35,7 @@ jobs:
       - name: Prepare zinit environment
         run: |
           zsh -ic '
-            source ~/.config/zsh/rc/pluginlist.zsh
+            @zinit-scheduler burst
             exit 0
           '
         env:
