@@ -40,7 +40,6 @@ set-option -ga terminal-overrides ',*:Ss=\E[%p1%d q:Se=\E[2 q'
 
 # Use vi key bindings
 set-window-option -g mode-keys vi
-set-option -g default-command ""
 
 set-option -g set-clipboard on
 

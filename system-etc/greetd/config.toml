@@ -8,7 +8,7 @@ vt = 1
 
 # `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
 # with whatever you want started, such as `sway`.
-command = "cage -s -- regreet"
+command = "cage -s -d -m last -- regreet"
 
 # The user to run the command as. The privileges this user must have depends
 # on the greeter. A graphical greeter may for example require the user to be
@@ -16,5 +16,5 @@ command = "cage -s -- regreet"
 user = "greeter"
 
 #[initial_session]
-#command = "start-hyprland > /dev/null 2>&1"
+#command = "uwsm start hyprland-uwsm.desktop"
 #user = ""
