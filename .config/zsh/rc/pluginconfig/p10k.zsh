@@ -1461,12 +1461,57 @@
 	# typeset -g POWERLEVEL9K_EXAMPLE_FOREGROUND=208
 	# typeset -g POWERLEVEL9K_EXAMPLE_VISUAL_IDENTIFIER_EXPANSION='⭐'
 
+	typeset -g _my_main_behind_display=""
+	typeset -g _my_main_behind_key=""
+	typeset -g _my_main_behind_worker_started=0
+
+	_my_main_behind_async() {
+		local dir=$1
+		local ref
+		ref=$(git -C "$dir" symbolic-ref -q refs/remotes/origin/HEAD 2>/dev/null) || ref="refs/remotes/origin/main"
+		git -C "$dir" rev-list --count "HEAD..${ref}" 2>/dev/null
+	}
+
+	_my_main_behind_callback() {
+		local job_name=$1 exit_code=$2 output=$3
+		if [[ $exit_code == 0 && $output == <-> && $output -gt 0 ]]; then
+			_my_main_behind_display="↓${output}"
+			p10k display "*/main_behind=show"
+		else
+			_my_main_behind_display=""
+			p10k display "*/main_behind=hide"
+		fi
+		p10k display -r
+	}
+
 	prompt_main_behind() {
-		[[ -n $VCS_STATUS_WORKDIR ]] || return
-		local count
-		count=$(git rev-list --count HEAD..refs/remotes/origin/main 2>/dev/null) || return
-		((count > 0)) || return
-		p10k segment -f 3 -t "↓${count}"
+		if [[ -z $VCS_STATUS_WORKDIR ]]; then
+			_my_main_behind_display=""
+			_my_main_behind_key=""
+			p10k display "*/main_behind=hide"
+			return
+		fi
+
+		if ((!_my_main_behind_worker_started)) && (($+functions[async_init])); then
+			async_init
+			async_stop_worker _my_main_behind_worker 2>/dev/null
+			async_start_worker _my_main_behind_worker
+			async_unregister_callback _my_main_behind_worker 2>/dev/null
+			async_register_callback _my_main_behind_worker _my_main_behind_callback
+			_my_main_behind_worker_started=1
+		fi
+
+		if ((_my_main_behind_worker_started)); then
+			local key="${VCS_STATUS_WORKDIR}:${VCS_STATUS_COMMIT}"
+			if [[ $_my_main_behind_key != "$key" ]]; then
+				_my_main_behind_display=""
+				_my_main_behind_key="$key"
+				p10k display "*/main_behind=hide"
+			fi
+			async_job _my_main_behind_worker _my_main_behind_async "$VCS_STATUS_WORKDIR"
+		fi
+
+		p10k segment -f 3 -t '$_my_main_behind_display' -e
 	}
 
 	# Transient prompt works similarly to the builtin transient_rprompt option. It trims down prompt
@@ -1495,6 +1540,7 @@
 	# can slow down prompt by 1-2 milliseconds, so it's better to keep it turned off unless you
 	# really need it.
 	typeset -g POWERLEVEL9K_DISABLE_HOT_RELOAD=true
+	typeset -g POWERLEVEL9K_TERM_SHELL_INTEGRATION=true
 
 	# jj
 	# https://zerowidth.com/2025/async-zsh-jujutsu-prompt-with-p10k/
@@ -1546,7 +1592,7 @@
 	# of calculating the jj status.
 	_my_jj_async() {
 		local workspace=$1
-		local display revision bookmark distance
+		local display revision bookmark distance file_status
 
 		revision=$(jj log --repository "$workspace" --ignore-working-copy \
 			--no-graph --limit 1 --color always \
@@ -1598,8 +1644,9 @@
 		p10k display -r
 	}
 
-	# Stop any previous worker on reload; prompt_my_jj starts it lazily on first .jj repo.
+	# Stop any previous workers on reload; prompt functions start them lazily.
 	if (($+functions[async_stop_worker])); then
+		async_stop_worker _my_main_behind_worker 2>/dev/null
 		async_stop_worker _my_jj_worker 2>/dev/null
 	fi
 	# If p10k is already loaded, reload configuration.

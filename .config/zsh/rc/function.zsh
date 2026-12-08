@@ -185,7 +185,7 @@ function __terminal_set_title() {
 	[[ -t 1 ]] || return
 	# @formatter:off
 	case $TERM in
-	*xterm* | rxvt* | (dt|k|E)term | screen*)
+	*xterm* | rxvt* | (dt|k|E)term | screen* | tmux* | wezterm*)
 		local title=$1
 		title=${title//$'\e'/}
 		title=${title//$'\a'/}
@@ -312,9 +312,9 @@ function plugupdate() {
 	mise -C "${ZHOMEDIR:A:h:h}" run upgrade-all
 	print_info "Finish mise plugins"
 
-	if [[ -v TMUX ]]; then
+	if [[ -v TMUX && -n "${TMUX_PLUGIN_MANAGER_PATH:-}" && -x "$TMUX_PLUGIN_MANAGER_PATH/tpm/bin/update_plugins" ]]; then
 		print_info "Update tmux plugins"
-		$TMUX_PLUGIN_MANAGER_PATH/tpm/bin/update_plugins all
+		"$TMUX_PLUGIN_MANAGER_PATH/tpm/bin/update_plugins" all
 		print_info "Finish tmux plugins"
 	fi
 
@@ -589,9 +589,13 @@ function vc() {
 		git -C "$root" -c core.quotepath=false ls-files --modified --others --exclude-standard --full-name
 		git -C "$root" -c core.quotepath=false diff --cached --name-only
 	)"})
-	# (N.): keep existing regular files (drop deleted ones)
-	files=($root/${^files}(N.))
-	vi -c 'lua Snacks.picker.git_status()' -- "${files[@]}"
+	# Keep existing regular files without glob-expanding filenames like `[id]`.
+	local -a existing=()
+	local f
+	for f in "${files[@]}"; do
+		[[ -f "$root/$f" ]] && existing+=("$root/$f")
+	done
+	vi -c 'lua Snacks.picker.git_status()' -- "${existing[@]}"
 }
 
 #==============================================================#

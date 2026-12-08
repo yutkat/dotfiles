@@ -14,13 +14,13 @@ export FZF_CTRL_R_OPTS='--preview="fzf-preview.sh {}" --bind="?:toggle-preview,c
 export FZF_CTRL_T_OPTS="--keep-right $FZF_PREVIEW_OPTS"
 export FZF_TMUX_OPTS="-p 90%"
 
-alias -g F="--line-number --no-heading --case-sensitive --hidden --follow 2>/dev/null | $(__fzfcmd) -d ':' --ansi --prompt 'Rg> ' --height ${FZF_TMUX_HEIGHT:-40%} $FZF_DEFAULT_OPTS --bind=ctrl-r:toggle-sort $FZF_PREVIEW_OPTS --bind \"enter:execute(nvim {1} +{2} </dev/tty)\""
+alias -g F="--line-number --no-heading --case-sensitive --hidden --follow 2>/dev/null | \$(__fzfcmd) -d ':' --ansi --prompt 'Rg> ' --height \${FZF_TMUX_HEIGHT:-40%} \$FZF_DEFAULT_OPTS --bind=ctrl-r:toggle-sort \$FZF_PREVIEW_OPTS --bind \"enter:execute(snvim {1} +{2} </dev/tty)\""
 
 function fzf-cd-currect() {
 	local res
 	res=$(find ${1:-.} -type d -not -iwholename '*.git*' 2>/dev/null | FZF_DEFAULT_OPTS=" +m --prompt 'ChangeDir> ' --height 40% --reverse $FZF_PREVIEW_OPTS" $(__fzfcmd))
 	if [ -n "$res" ]; then
-		BUFFER+="cd $res"
+		BUFFER+="cd ${(q)res}"
 		zle accept-line
 	else
 		zle redisplay
@@ -31,7 +31,7 @@ zle -N fzf-cd-currect
 bindkey '^Xs' fzf-cd-currect
 
 function fzf-command-search-widget() {
-	LBUFFER="${LBUFFER}$(whence -pm '*' | xargs -i basename {} | FZF_DEFAULT_OPTS="--prompt 'SearchCommand> ' --height 40% --reverse $FZF_PREVIEW_OPTS" $(__fzfcmd))"
+	LBUFFER="${LBUFFER}$(print -rl -- ${(ok)commands} | FZF_DEFAULT_OPTS="--prompt 'SearchCommand> ' --height 40% --reverse $FZF_PREVIEW_OPTS" $(__fzfcmd))"
 	local ret=$?
 	zle reset-prompt
 	return $ret
@@ -61,12 +61,11 @@ zle -N fzf-git-files-widget
 bindkey '^Xg' fzf-git-files-widget
 
 function gadd() {
-	local selected
-	selected=$(stdbuf -oL git status -s | FZF_DEFAULT_OPTS="-m --ansi --preview=\"echo {} | awk '{print \$2}' | xargs git diff --color\"" $(__fzfcmd) | awk '{print $2}')
-	if [[ -n "$selected" ]]; then
-		selected=$(tr '\n' ' ' <<<"$selected")
-		git add $(echo $selected)
-		echo "Completed: git add $selected"
+	local -a selected
+	selected=(${(f)"$(stdbuf -oL git status -s | FZF_DEFAULT_OPTS="-m --ansi --preview=\"echo {} | cut -c4- | xargs -r git diff --color --\"" $(__fzfcmd) | cut -c4-)"})
+	if ((${#selected})); then
+		git add -- "${selected[@]}"
+		echo "Completed: git add ${selected[*]}"
 	fi
 }
 
@@ -84,11 +83,10 @@ bindkey '^Xv' vim-fzf-find
 alias f='vim-fzf-find'
 
 function _fzf_grep() {
-	local selected
-	selected=$("$@" | FZF_DEFAULT_OPTS="--prompt 'Grep> ' -m --ansi $FZF_PREVIEW_OPTS" $(__fzfcmd))
-	if [[ -n "$selected" ]]; then
-		selected=$(tr '\n' ' ' <<<"$(echo $selected | cut -d : -f 1)")
-		vi $(echo $selected)
+	local -a selected
+	selected=(${(f)"$("$@" | FZF_DEFAULT_OPTS="--prompt 'Grep> ' -m --ansi $FZF_PREVIEW_OPTS" $(__fzfcmd) | cut -d : -f 1)"})
+	if ((${#selected})); then
+		vi -- "${selected[@]}"
 	fi
 }
 function fzfag() {

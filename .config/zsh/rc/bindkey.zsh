@@ -6,7 +6,7 @@
 
 # One stty call (each fork costs ~1ms at startup): Ctrl+C cancel, Ctrl+Z suspend,
 # and free Ctrl+S (pet-select) from terminal flow control
-stty intr '^C' susp '^Z' stop undef -ixon
+[[ -t 0 ]] && stty intr '^C' susp '^Z' stop undef -ixon
 
 # zsh key bindings (also determine if EDITOR=vi)
 bindkey -e # emacs like
@@ -74,10 +74,11 @@ function insert-next-word() {
 }
 zle -N insert-next-word
 bindkey '^_' insert-next-word
-function zle-line-finish() { ARG=-2; }
-zle -N zle-line-finish
+autoload -Uz add-zle-hook-widget
+function _reset_insert_prev_arg() { ARG=-2; }
+add-zle-hook-widget zle-line-finish _reset_insert_prev_arg
 function insert-prev-arg() {
-	zle insert-last-word -- 0 "${ARG:-2}"
+	zle insert-last-word -- 0 "${ARG:--2}"
 	ARG=$((ARG - 1))
 }
 zle -N insert-prev-arg
