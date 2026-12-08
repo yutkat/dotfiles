@@ -126,16 +126,8 @@ install_nix_singleuser() {
 	if run_installer Nix https://nixos.org/nix/install --no-daemon --yes; then
 		log_success "Nix installed successfully (single-user)"
 
-		# Create initial profile if it doesn't exist
-		if [[ ! -e "$HOME/.nix-profile" ]]; then
-			log_info "Creating initial Nix profile..."
-			/nix/var/nix/profiles/default/bin/nix-env -i
-			log_info "Initial profile created"
-		fi
-
 		if ! source_nix_profile; then
 			log_error "Nix profile not found at $HOME/.nix-profile/etc/profile.d/nix.sh"
-			log_error "Initial profile creation may have failed"
 			return 1
 		fi
 
@@ -162,6 +154,11 @@ install_nix_singleuser() {
 install_nix() {
 	log_info "Setting up Nix..."
 
+	# Source an existing Nix profile first so re-runs before a shell restart detect Nix.
+	if ! command_exists nix; then
+		source_nix_profile || true
+	fi
+
 	# Check if Nix is already installed
 	if command_exists nix; then
 		log_info "Using existing Nix installation ($(nix --version))"
@@ -173,7 +170,6 @@ install_nix() {
 				sudo -n systemctl start nix-daemon 2>/dev/null || log_warning "Could not start nix-daemon without a password; start it manually"
 			fi
 		fi
-		source_nix_profile || true
 	elif [[ "$SINGLE_USER_MODE" == "true" ]]; then
 		install_nix_singleuser
 	else
@@ -184,16 +180,22 @@ install_nix() {
 # Enable Nix flakes
 enable_flakes() {
 	log_info "Enabling Nix flakes..."
+	local flakes_pattern='^[[:space:]]*(extra-)?experimental-features[[:space:]]*=.*(nix-command.*flakes|flakes.*nix-command)'
 
 	# Create config directory
 	mkdir -p ~/.config/nix
 
 	# Enable experimental features
-	if ! grep -q "experimental-features" ~/.config/nix/nix.conf 2>/dev/null; then
+	if ! grep -Eq "$flakes_pattern" ~/.config/nix/nix.conf 2>/dev/null; then
 		echo "experimental-features = nix-command flakes" >>~/.config/nix/nix.conf
 		log_success "Flakes enabled in user config"
 	else
 		log_warning "Flakes already enabled in user config"
+	fi
+
+	# NixOS manages /etc/nix/nix.conf as a read-only symlink into /nix/store.
+	if is_nixos; then
+		return
 	fi
 
 	# For multi-user mode, also enable system-wide if possible
@@ -203,7 +205,7 @@ enable_flakes() {
 	fi
 	if [[ "$SINGLE_USER_MODE" == "false" ]] && ([[ "$EUID" -eq 0 ]] || sudo -n true 2>/dev/null); then
 		"${root_command[@]}" mkdir -p /etc/nix
-		if ! "${root_command[@]}" grep -q "experimental-features" /etc/nix/nix.conf 2>/dev/null; then
+		if ! "${root_command[@]}" grep -Eq "$flakes_pattern" /etc/nix/nix.conf 2>/dev/null; then
 			echo "experimental-features = nix-command flakes" | "${root_command[@]}" tee -a /etc/nix/nix.conf >/dev/null
 			log_success "Flakes enabled system-wide"
 		else
@@ -315,7 +317,7 @@ show_usage_instructions() {
 	if [[ "$SINGLE_USER_MODE" == "true" ]]; then
 		log_info "  source ~/.nix-profile/etc/profile.d/nix.sh"
 	else
-		log_info "  source ~/.nix-profile/etc/profile.d/hm-session-vars.sh"
+		log_info "  source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh"
 	fi
 	log_info "Or restart your terminal session."
 }
@@ -323,6 +325,11 @@ show_usage_instructions() {
 # Main function
 main() {
 	# Parse command line arguments
+	if [[ $# -gt 1 ]]; then
+		log_error "Too many arguments"
+		show_help
+		exit 1
+	fi
 	case "${1:-}" in
 	--single)
 		SINGLE_USER_MODE=true
