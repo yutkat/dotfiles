@@ -56,6 +56,14 @@ require("snacks").setup({
 					diff = { style = "terminal" },
 					git = { args = { "-c", "pager.diff=cat" } },
 				},
+				-- snvim (srt) mounts /dev/null over absent protected names (.bashrc, .mcp.json, ...) in cwd;
+				-- git sees them as untracked, so drop untracked character devices
+				transform = function(item)
+					if item.status == "??" then
+						local stat = vim.uv.fs_lstat(item.cwd .. "/" .. item.file)
+						return not (stat and stat.type == "char")
+					end
+				end,
 			},
 		},
 	},
