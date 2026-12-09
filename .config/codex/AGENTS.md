@@ -25,6 +25,12 @@ These are defaults; follow the user's request and more specific project guidance
 - Never hardcode or expose secrets.
 - Address recurring failures in code or tests where practical; propose persistent instruction changes instead of adding rules automatically.
 
+## Tooling
+
+- Use the linters, formatters, and CLIs the project already configures (mise, package manifests, CI); otherwise use those in the user's global mise config (`~/.config/mise/config.toml`).
+- Do not run tools configured in neither place ad hoc (`npx`, `uvx`, etc.) or add them to a project unless asked.
+- When a project relies on a tool that one in the global mise config supersedes, finish the task with the existing tool, then suggest the migration in the final report instead of switching unprompted.
+
 ## Verification
 
 - Use existing project tooling, run checks relevant to the change and all required project checks, and rerun any modified lint/CI command itself.
