@@ -28,7 +28,6 @@ write_completion _gh gh completion -s zsh
 # mise is installed by mise.run, not Nix, so nothing else ships its completion.
 write_completion _mise mise completion zsh
 write_completion _pet pet completion zsh
-write_completion _procs procs --gen-completion-out zsh
 write_completion _rg rg --generate complete-zsh
 write_completion _rip rip completions zsh
 write_completion _yq yq shell-completion zsh
