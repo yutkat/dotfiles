@@ -163,6 +163,9 @@ M.default_keybinds = {
 			agents.jump_to_attention(window, pane)
 		end),
 	},
+	{ key = "[", mods = "ALT", action = agents.action.GoBack },
+	{ key = "]", mods = "ALT", action = agents.action.GoForward },
+	{ key = "[", mods = "ALT|CTRL", action = agents.action.ShowHistory },
 }
 
 function M.create_keybinds()
