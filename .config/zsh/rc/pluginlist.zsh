@@ -6,10 +6,10 @@ if [ -z "$ZPLG_HOME" ]; then
 	ZPLG_HOME="$ZDATADIR/zinit"
 fi
 
-if ! test -d "$ZPLG_HOME"; then
+if [[ ! -f "$ZPLG_HOME/bin/zinit.zsh" ]]; then
 	mkdir -p "$ZPLG_HOME"
 	chmod g-rwX "$ZPLG_HOME"
-	git clone --depth 10 https://github.com/zdharma-continuum/zinit.git "${ZPLG_HOME}/bin"
+	git clone --depth 10 https://github.com/zdharma-continuum/zinit.git "${ZPLG_HOME}/bin" || return 1
 fi
 
 typeset -gAH ZPLGM
