@@ -24,6 +24,7 @@ nvim.log
 /.config/zsh/*.local/**
 /.config/zsh/.zcompdump
 /.config/zsh/.zcompdump.*
+/.config/zsh/.zshenv.local
 /.config/zsh/.zshrc.local
 
 ### VSCode
