@@ -8,7 +8,7 @@ inputs:
     description: Read-only token used to avoid GitHub API and git clone rate limits
     required: true
   mise-install-args:
-    description: Arguments for `mise install`; empty installs every tool
+    description: Tools to install for benchmarks. Leave empty to run `mise run setup`.
     required: false
     default: ""
 
@@ -50,14 +50,23 @@ runs:
       shell: bash
       run: |
         sudo -u test bash -c 'cd /home/test/dotfiles && export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH" && mise trust && mise bootstrap dotfiles apply --yes'
-    - name: Install mise tools
+    - name: Run setup or install benchmark tools
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         MISE_INSTALL_ARGS: ${{ inputs.mise-install-args }}
       run: |
         sudo --preserve-env=GITHUB_TOKEN,MISE_INSTALL_ARGS -u test \
-          bash -c 'export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH" && mise install $MISE_INSTALL_ARGS'
+          bash -ec '
+          cd "$HOME/dotfiles"
+          export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH"
+          if [[ -n "$MISE_INSTALL_ARGS" ]]; then
+            read -ra tools <<< "$MISE_INSTALL_ARGS"
+            mise install "${tools[@]}"
+          else
+            mise run setup
+          fi
+        '
     - name: Install zsh plugins
       shell: bash
       env:
