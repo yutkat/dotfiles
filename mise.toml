@@ -8,7 +8,8 @@ run = "mise bootstrap dotfiles apply --yes"
 description = "Install missing tools and run setup tasks (no upgrades)"
 run = [
   "mise install",
-  "mise run claude-install ::: zsh-completions-sync",
+  # Keep the CI token out of the downloaded installer and completion generators.
+  "env -u GITHUB_TOKEN mise run claude-install ::: zsh-completions-sync",
 ]
 
 [tasks.upgrade-all]
