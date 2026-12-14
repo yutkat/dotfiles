@@ -102,9 +102,19 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 	group = group_name,
 	callback = function(args)
 		local first_line = vim.api.nvim_buf_get_lines(args.buf, 0, 1, false)[1] or ""
-		if first_line:match("^#!.+/bin/.+") then
-			vim.fn.setfperm(args.file, "rwxr-xr-x")
+		if not first_line:match("^#!%s*/%S+") then
+			return
 		end
+
+		-- Leave executable files and files with special permission bits alone.
+		local stat = vim.uv.fs_stat(args.file)
+		if not stat or stat.type ~= "file" or bit.band(stat.mode, tonumber("7111", 8)) ~= 0 then
+			return
+		end
+
+		-- Copy each read bit to its corresponding execute bit.
+		local execute = bit.rshift(bit.band(stat.mode, tonumber("444", 8)), 2)
+		vim.uv.fs_chmod(args.file, bit.bor(stat.mode, execute))
 	end,
 })
 vim.api.nvim_create_autocmd("CmdwinEnter", {
