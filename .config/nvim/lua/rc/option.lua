@@ -63,7 +63,7 @@ vim.o.autoread = true -- Automatically reread if rewritten by others.
 vim.o.swapfile = false -- No swap file is created.
 vim.o.hidden = true -- Allow other files to be opened while editing.
 vim.o.backup = true
-vim.o.backupdir = vim.fn.stdpath("state") .. "/backup/"
+vim.o.backupdir = vim.fn.stdpath("state") .. "/backup//" -- Include the full path in backup names.
 vim.fn.mkdir(vim.o.backupdir, "p")
 -- vim.o.backupext = string.gsub(vim.o.backupext, "[vimbackup]", "")
 vim.o.backupskip = ""
