@@ -64,7 +64,7 @@ local function summarize()
 	if #removed > 0 then
 		out(("Removed (%d): %s"):format(#removed, table.concat(removed, ", ")))
 	end
-	if #updated + #installed + #removed == 0 then
+	if #updated + #installed + #removed == 0 and #problems == 0 and vim.v.errmsg == "" then
 		out("All plugins are up to date")
 	end
 	if #problems > 0 then
@@ -72,6 +72,13 @@ local function summarize()
 		for _, problem in ipairs(problems) do
 			out(indent(problem, "  "))
 		end
+	end
+end
+
+function M.sync()
+	require("lazy").sync({ wait = true, show = false })
+	if require("lazy.manage.checker").has_errors() then
+		vim.cmd("cquit 1")
 	end
 end
 

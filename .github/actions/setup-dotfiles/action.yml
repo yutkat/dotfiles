@@ -87,7 +87,7 @@ runs:
           cd /home/test/dotfiles
           export PATH="$HOME/.local/share/mise/shims:$HOME/.nix-profile/bin:$PATH"
           timeout 600 nvim --headless \
-            -c "lua require([[lazy]]).sync({ wait = true, show = false })" \
+            -c "lua require([[rc/lazy-sync-summary]]).sync()" \
             -c "if !empty(v:errmsg) | cquit 1 | endif" \
             -c "qall"
         '

@@ -14,7 +14,7 @@ fi
 
 typeset -gAH ZPLGM
 ZPLGM[HOME_DIR]="${ZPLG_HOME}"
-source "$ZPLG_HOME/bin/zinit.zsh"
+source "$ZPLG_HOME/bin/zinit.zsh" || return 1
 autoload -Uz _zinit
 ((${+_comps})) && _comps[zinit]=_zinit # shuck: ignore=C006 # zinit is an assoc-array key here
 
@@ -160,7 +160,7 @@ zinit wait'1' lucid \
 #==============================================================#
 # local plugins
 #==============================================================#
-[ -f "$HOME/.zshrc.plugin.local" ] && source "$HOME/.zshrc.plugin.local"
+source-safe "$HOME/.zshrc.plugin.local"
 
 #==============================================================#
 # old plugins

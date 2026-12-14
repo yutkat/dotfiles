@@ -298,33 +298,40 @@ function trim_all_whitespace() {
 }
 
 function plugupdate() {
+	local -a failed=()
 	print_info "Update zinit plugins"
 	# srt sets TMPDIR from CLAUDE_CODE_TMPDIR; zinit.json only allows writes
 	# under zinit's own dirs, so point temp files there.
-	mkdir -p "$HOME/.cache/zsh/tmp"
-	CLAUDE_CODE_TMPDIR="$HOME/.cache/zsh/tmp" \
-		srt --settings "${XDG_CONFIG_HOME:-$HOME/.config}/srt/zinit.json" \
-		-- zsh -ic 'zinit update --all -p 20'
-	print_info "Finish zinit plugins"
+	if ! mkdir -p "$HOME/.cache/zsh/tmp" ||
+		! CLAUDE_CODE_TMPDIR="$HOME/.cache/zsh/tmp" \
+			srt --settings "${XDG_CONFIG_HOME:-$HOME/.config}/srt/zinit.json" \
+			-- zsh -ic 'zinit update --all -p 20'; then
+		failed+=(zinit)
+	fi
 
 	print_info "Update mise plugins"
 	# upgrade-all lives in the dotfiles repo's mise.toml, which is only visible there
-	mise -C "${ZHOMEDIR:A:h:h}" run upgrade-all
-	print_info "Finish mise plugins"
+	mise -C "${ZHOMEDIR:A:h:h}" run upgrade-all || failed+=(mise)
 
 	if [[ -v TMUX && -n "${TMUX_PLUGIN_MANAGER_PATH:-}" && -x "$TMUX_PLUGIN_MANAGER_PATH/tpm/bin/update_plugins" ]]; then
 		print_info "Update tmux plugins"
-		"$TMUX_PLUGIN_MANAGER_PATH/tpm/bin/update_plugins" all
-		print_info "Finish tmux plugins"
+		"$TMUX_PLUGIN_MANAGER_PATH/tpm/bin/update_plugins" all || failed+=(tmux)
 	fi
 
 	print_info "Update $EDITOR plugins"
-	snvim --headless -c 'Lazy! sync' -c 'qall'
+	local quit='if !empty(v:errmsg) | cquit 1 | endif | qall'
+	snvim --headless -c 'lua require("rc/lazy-sync-summary").sync()' -c "$quit" || failed+=("Neovim plugins")
 
 	print_info "Update $EDITOR treesitter parsers"
-	snvim --headless -c 'TSUpdateSync!' -c 'qall'
+	snvim --headless -c 'TSUpdateSync!' \
+		-c 'lua for _, result in pairs(require("tree-sitter-manager.installer").status) do if not result.ok then vim.cmd("cquit 1") end end' \
+		-c "$quit" || failed+=("Tree-sitter parsers")
 
-	print_info "Finish Neovim plugins"
+	if ((${#failed})); then
+		print_error "Failed updates: ${(j:, :)failed}" >&2
+		return 1
+	fi
+	print_success "All updates completed"
 }
 
 # od/printf instead of xxd, which is not installed
