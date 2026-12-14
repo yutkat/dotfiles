@@ -1,9 +1,9 @@
 # Directory helpers matching the zsh setup (chpwd ls_abbrev, zsh-dir-history, cdpath, up).
 
-# List the new directory after cd; long listings show only both ends.
+# List the new directory after cd, newest first; long listings show only both ends.
 def ls-abbrev [] {
   let result = (
-    with-env {COLUMNS: ((term size).columns | into string)} { ^ls -CF --show-control-char --color=always }
+    with-env {COLUMNS: ((term size).columns | into string)} { ^ls -CFt --show-control-char --color=always }
     | lines
     | where $it !~ '^\e\[[0-9;]*m$'
   )
