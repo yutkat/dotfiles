@@ -1,29 +1,26 @@
 local group_name = "vimrc_vimrc"
 vim.api.nvim_create_augroup(group_name, { clear = true })
 
-vim.api.nvim_create_autocmd({ "QuickfixCmdPost" }, {
+vim.api.nvim_create_autocmd("QuickfixCmdPost", {
 	group = group_name,
 	pattern = { "make", "grep", "grepadd", "vimgrep", "vimgrepadd" },
 	callback = function()
 		vim.cmd.cwin()
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "QuickfixCmdPost" }, {
+vim.api.nvim_create_autocmd("QuickfixCmdPost", {
 	group = group_name,
 	pattern = { "lmake", "lgrep", "lgrepadd", "lvimgrep", "lvimgrepadd" },
 	callback = function()
 		vim.cmd.lwin()
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "FileType" }, {
+vim.api.nvim_create_autocmd("FileType", {
 	group = group_name,
-	pattern = { "qf" },
+	pattern = "qf",
 	callback = function()
 		vim.wo.wrap = true
 	end,
-	once = false,
 })
 -- Pin panel buffers to their windows so :bnext/:edit etc. don't replace them.
 -- Not help: 'winfixbuf' makes :help inside a help window fail (E1513).
@@ -42,7 +39,6 @@ vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
 			vim.wo[win].winfixbuf = true
 		end
 	end,
-	once = false,
 })
 
 -- Color the cursor line number by mode (replaces mawkler/modicator.nvim)
@@ -71,7 +67,6 @@ end
 vim.api.nvim_create_autocmd({ "ModeChanged", "ColorScheme", "VimEnter" }, {
 	group = group_name,
 	callback = color_cursorline_nr,
-	once = false,
 })
 
 -- Highlight the current window's separators (replaces nvim-zh/colorful-winsep.nvim).
@@ -81,10 +76,9 @@ local function set_active_separator_hl()
 	vim.api.nvim_set_hl(0, "WinSeparatorActive", { link = "Special", default = true })
 end
 set_active_separator_hl()
-vim.api.nvim_create_autocmd({ "ColorScheme" }, {
+vim.api.nvim_create_autocmd("ColorScheme", {
 	group = group_name,
 	callback = set_active_separator_hl,
-	once = false,
 })
 vim.api.nvim_create_autocmd({ "WinEnter", "BufWinEnter", "VimEnter" }, {
 	group = group_name,
@@ -102,49 +96,40 @@ vim.api.nvim_create_autocmd({ "WinEnter", "BufWinEnter", "VimEnter" }, {
 			end
 		end
 	end,
-	once = false,
 })
 
-vim.api.nvim_create_autocmd({ "BufWritePost" }, {
+vim.api.nvim_create_autocmd("BufWritePost", {
 	group = group_name,
-	pattern = "*",
 	callback = function(args)
 		local first_line = vim.api.nvim_buf_get_lines(args.buf, 0, 1, false)[1] or ""
 		if first_line:match("^#!.+/bin/.+") then
 			vim.fn.setfperm(args.file, "rwxr-xr-x")
 		end
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "CmdwinEnter" }, {
+vim.api.nvim_create_autocmd("CmdwinEnter", {
 	group = group_name,
-	pattern = "*",
 	callback = function()
 		vim.cmd.startinsert()
 	end,
-	once = false,
 })
 -- Check timestamp more for 'autoread'.
 vim.api.nvim_create_autocmd({ "WinEnter", "FocusGained" }, {
 	group = group_name,
-	pattern = "*",
 	callback = function()
 		if vim.api.nvim_buf_get_name(0) ~= "[Command Line]" then
 			vim.cmd.checktime()
 		end
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "TextYankPost" }, {
+vim.api.nvim_create_autocmd("TextYankPost", {
 	group = group_name,
-	pattern = "*",
 	callback = function()
 		vim.hl.on_yank({
 			higroup = (vim.fn.hlexists("HighlightedyankRegion") > 0 and "HighlightedyankRegion" or "Visual"),
 			timeout = 200,
 		})
 	end,
-	once = false,
 })
 local keep_cursor_yank = nil
 vim.keymap.set({ "n" }, "gy", function()
@@ -154,9 +139,8 @@ vim.keymap.set({ "n" }, "gy", function()
 	}
 	return "y"
 end, { noremap = true, silent = true, expr = true })
-vim.api.nvim_create_autocmd({ "TextYankPost" }, {
+vim.api.nvim_create_autocmd("TextYankPost", {
 	group = group_name,
-	pattern = "*",
 	callback = function()
 		if vim.v.event.operator == "y" and keep_cursor_yank then
 			if keep_cursor_yank.buf == vim.api.nvim_get_current_buf() then
@@ -167,9 +151,8 @@ vim.api.nvim_create_autocmd({ "TextYankPost" }, {
 			keep_cursor_yank = nil
 		end
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "ModeChanged" }, {
+vim.api.nvim_create_autocmd("ModeChanged", {
 	group = group_name,
 	pattern = "no*:n",
 	callback = function()
@@ -179,11 +162,9 @@ vim.api.nvim_create_autocmd({ "ModeChanged" }, {
 			end)
 		end
 	end,
-	once = false,
 })
 vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
 	group = group_name,
-	pattern = "*",
 	callback = function()
 		if vim.bo.buftype == "prompt" and vim.bo.filetype ~= "snacks_picker_input" then
 			vim.keymap.set("i", "<C-j>", "<Esc><C-w>j", { noremap = true, silent = true, buffer = true })
@@ -192,11 +173,9 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
 			vim.keymap.set("i", "<C-l>", "<Esc><C-w>l", { noremap = true, silent = true, buffer = true })
 		end
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "BufWritePre" }, {
+vim.api.nvim_create_autocmd("BufWritePre", {
 	group = group_name,
-	pattern = "*",
 	callback = function()
 		local function auto_mkdir(dir, force)
 			if not dir or string.len(dir) == 0 then
@@ -221,27 +200,24 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
 
 		auto_mkdir(vim.fn.expand("<afile>:p:h"), vim.v.cmdbang == 1)
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "FileType" }, {
+vim.api.nvim_create_autocmd("FileType", {
 	group = group_name,
-	pattern = { "gitcommit" },
+	pattern = "gitcommit",
 	callback = function()
 		vim.cmd.startinsert()
 	end,
-	once = false,
 })
 -- https://github.com/vim/vim/pull/9531
 -- Keep Select-mode replacements (e.g. LuaSnip placeholders) from overwriting the clipboard
-vim.api.nvim_create_autocmd({ "ModeChanged" }, {
+vim.api.nvim_create_autocmd("ModeChanged", {
 	group = group_name,
 	pattern = "*:s",
 	callback = function()
 		vim.o.clipboard = ""
 	end,
-	once = false,
 })
-vim.api.nvim_create_autocmd({ "ModeChanged" }, {
+vim.api.nvim_create_autocmd("ModeChanged", {
 	group = group_name,
 	pattern = "s:*",
 	callback = function()
@@ -249,7 +225,6 @@ vim.api.nvim_create_autocmd({ "ModeChanged" }, {
 			vim.o.clipboard = "unnamedplus,unnamed"
 		end
 	end,
-	once = false,
 })
 
 -- cd to the project root of the entered file (replaces nvim-rooter.lua)
@@ -272,7 +247,6 @@ vim.api.nvim_create_autocmd("BufEnter", {
 vim.api.nvim_create_autocmd("BufWritePre", {
 	group = group_name,
 	desc = "Add timestamp to backup extension",
-	pattern = "*",
 	callback = function()
 		vim.opt.backupext = "-" .. os.date("%Y%m%d%H%M")
 	end,
