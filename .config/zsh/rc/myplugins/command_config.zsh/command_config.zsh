@@ -21,7 +21,7 @@ fi
 ### nerdctl completion
 ##==============================================================#
 if existsCommand nerdctl; then
-	if [[ ! -e "$HOME/.config/zsh/completions.local/_nerdctl" ]]; then
+	if [[ ! -s "$HOME/.config/zsh/completions.local/_nerdctl" ]]; then
 		nerdctl completion zsh >~/.config/zsh/completions.local/_nerdctl
 	fi
 fi
@@ -40,7 +40,7 @@ fi
 ## pip completion
 #==============================================================#
 if existsCommand pip; then
-	if [[ ! -e "$HOME/.config/zsh/completions.local/_pip" ]]; then
+	if [[ ! -s "$HOME/.config/zsh/completions.local/_pip" ]]; then
 		pip completion --zsh >~/.config/zsh/completions.local/_pip
 	fi
 fi
@@ -57,7 +57,7 @@ fi
 ### poetry completion
 ##==============================================================#
 if existsCommand poetry; then
-	if [[ ! -e "$HOME/.config/zsh/completions.local/_poetry" ]]; then
+	if [[ ! -s "$HOME/.config/zsh/completions.local/_poetry" ]]; then
 		poetry completions zsh >~/.config/zsh/completions.local/_poetry
 	fi
 fi
