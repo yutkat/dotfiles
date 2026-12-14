@@ -33,14 +33,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y git zsh
 
       - name: Prepare zinit environment
-        run: |
-          zsh -ic '
-            @zinit-scheduler burst
-            exit 0
-          '
+        run: zsh -c 'source ~/.config/zsh/.zshrc'
         env:
           HOME: ${{ github.workspace }}
           TERM: "screen-256color"
+          ZSHRC_CI_TEST: "true"
 
       - name: Check plugins
         uses: yutkat/zinit-archived-checker@v1

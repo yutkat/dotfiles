@@ -52,7 +52,9 @@ source "$ZHOMEDIR/zkbd/bindkey.zsh"
 #--------------------------------------------------------------#
 ##          Plugin                                            ##
 #--------------------------------------------------------------#
-source "$ZRCDIR/pluginlist.zsh"
+if ! source "$ZRCDIR/pluginlist.zsh" && [[ -n "$ZSHRC_CI_TEST" ]]; then
+	exit 1
+fi
 
 #--------------------------------------------------------------#
 ##          Post Execution                                    ##
@@ -66,9 +68,7 @@ source-safe "$ZHOMEDIR/.zshrc.local"
 
 if [ -n "$ZSHRC_CI_TEST" ]; then
 	# Run scheduled Turbo (`wait`) plugins synchronously so CI installs and verifies them.
-	if (($+functions[@zinit-scheduler])); then
-		@zinit-scheduler burst
-	fi
+	@zinit-scheduler burst || exit 1
 	echo "zshrc load complete"
 	exit
 fi
