@@ -2,10 +2,6 @@ function existsCommand() {
 	builtin command -v $1 >/dev/null 2>&1
 }
 
-function source-safe() {
-	if [ -f "$1" ]; then source "$1"; fi
-}
-
 #==============================================================#
 ## aws completion
 #==============================================================#
