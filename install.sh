@@ -181,13 +181,14 @@ install_nix() {
 enable_flakes() {
 	log_info "Enabling Nix flakes..."
 	local flakes_pattern='^[[:space:]]*(extra-)?experimental-features[[:space:]]*=.*(nix-command.*flakes|flakes.*nix-command)'
+	local flakes_setting="extra-experimental-features = nix-command flakes"
 
 	# Create config directory
 	mkdir -p ~/.config/nix
 
 	# Enable experimental features
 	if ! grep -Eq "$flakes_pattern" ~/.config/nix/nix.conf 2>/dev/null; then
-		echo "experimental-features = nix-command flakes" >>~/.config/nix/nix.conf
+		printf '\n%s\n' "$flakes_setting" >>~/.config/nix/nix.conf
 		log_success "Flakes enabled in user config"
 	else
 		log_warning "Flakes already enabled in user config"
@@ -206,7 +207,7 @@ enable_flakes() {
 	if [[ "$SINGLE_USER_MODE" == "false" ]] && ([[ "$EUID" -eq 0 ]] || sudo -n true 2>/dev/null); then
 		"${root_command[@]}" mkdir -p /etc/nix
 		if ! "${root_command[@]}" grep -Eq "$flakes_pattern" /etc/nix/nix.conf 2>/dev/null; then
-			echo "experimental-features = nix-command flakes" | "${root_command[@]}" tee -a /etc/nix/nix.conf >/dev/null
+			printf '\n%s\n' "$flakes_setting" | "${root_command[@]}" tee -a /etc/nix/nix.conf >/dev/null
 			log_success "Flakes enabled system-wide"
 		else
 			log_warning "Flakes already enabled system-wide"

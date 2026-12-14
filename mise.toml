@@ -1,9 +1,5 @@
 # Repo-scoped tasks and dotfile links: available only while inside this repository.
 
-[tasks.claude-install]
-description = "Install/upgrade Claude Code via native installer"
-run = "curl -fsSL https://claude.ai/install.sh | bash -s latest"
-
 [tasks.dotfiles-apply]
 description = "Re-apply dotfile symlinks from [dotfiles]"
 run = "mise bootstrap dotfiles apply --yes"
