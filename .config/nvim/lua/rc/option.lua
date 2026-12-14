@@ -101,14 +101,13 @@ vim.o.switchbuf = "useopen,uselast"
 -- vim.o.breakindent=true
 
 vim.o.pumblend = 0
-vim.o.wildoptions = vim.o.wildoptions .. ",pum"
 vim.o.spelllang = "en,cjk"
 vim.opt.spelloptions:append("noplainbuffer")
 vim.o.inccommand = "split"
 vim.g.vimsyn_embed = "l"
 
 -- diff
-vim.o.diffopt = vim.o.diffopt .. ",vertical,internal,algorithm:patience,iwhite,indent-heuristic"
+vim.opt.diffopt:append({ "vertical", "algorithm:patience", "iwhite" })
 
 -- increment
 vim.opt.nrformats:append("unsigned")
