@@ -18,19 +18,16 @@
           system = "x86_64-linux";
           hostSpecificNix = ./nixos/hosts/lemp10/configuration.nix;
           enableGui = true;
-          enableSystem = true;
           defaultUsername = "yutkat";
         };
         "X1C10" = {
           system = "x86_64-linux";
           enableGui = false;
-          enableSystem = false;
           defaultUsername = "kata";
         };
         "test" = {
           system = "x86_64-linux";
           enableGui = false;
-          enableSystem = false;
           defaultUsername = "test";
         };
       };
@@ -84,9 +81,8 @@
           extraSpecialArgs = specialArgs;
         };
 
-      # Classify hosts based on enableSystem flag
-      nixosHosts = nixpkgs.lib.filterAttrs (name: attrs: attrs.enableSystem) myHosts;
-      homeManagerHosts = nixpkgs.lib.filterAttrs (name: attrs: !attrs.enableSystem) myHosts;
+      nixosHosts = nixpkgs.lib.filterAttrs (_: attrs: attrs ? hostSpecificNix) myHosts;
+      homeManagerHosts = nixpkgs.lib.filterAttrs (_: attrs: !(attrs ? hostSpecificNix)) myHosts;
 
       supportedSystems = nixpkgs.lib.unique (
         nixpkgs.lib.mapAttrsToList (name: attrs: attrs.system) myHosts
@@ -94,10 +90,8 @@
 
     in
     {
-      # NixOS configurations (enableSystem = true)
       nixosConfigurations = nixpkgs.lib.mapAttrs mkNixosSystem nixosHosts;
 
-      # Home Manager standalone configurations (enableSystem = false, for Arch Linux, etc.)
       # Usage: home-manager switch --flake .#X1C10
       homeConfigurations = nixpkgs.lib.mapAttrs mkHomeManagerConfiguration homeManagerHosts;
 
