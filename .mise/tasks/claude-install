@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Install/upgrade Claude Code via native installer"
+set -eu
+
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://claude.ai/install.sh -o "$installer"
+if [ ! -s "$installer" ]; then
+	echo "Empty Claude Code installer" >&2
+	exit 1
+fi
+bash "$installer" latest
