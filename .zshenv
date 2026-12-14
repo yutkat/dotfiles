@@ -15,7 +15,6 @@ export ZCACHEDIR=$XDG_CACHE_HOME/zsh
 
 setopt no_global_rcs
 
-typeset -fuz zkbd
 typeset -U path PATH fpath FPATH manpath sudo_path
 typeset -xT SUDO_PATH sudo_path
 
