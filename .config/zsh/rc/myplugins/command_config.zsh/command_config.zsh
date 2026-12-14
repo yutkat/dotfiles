@@ -106,3 +106,6 @@ fi
 if existsCommand zoxide; then
 	eval "$(zoxide init --cmd j zsh)"
 fi
+
+# Add project binaries only after running the shell integrations above.
+_npm_path_hook
