@@ -57,8 +57,6 @@ in
       # Launch, PATH, and shell/session startup paths outside ~/dotfiles that a
       # hijacked plugin could rewrite to escape on the next run.
       denyWrite = [
-        "~/bin"
-        "~/go/bin"
         "~/.go/bin"
         "~/.cargo/bin"
         "~/.rustup/toolchains"
