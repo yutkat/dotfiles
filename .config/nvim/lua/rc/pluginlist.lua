@@ -166,13 +166,13 @@ local plugins = {
 	--------------------------------
 	-- Bufferline
 	{
-		"akinsho/bufferline.nvim",
+		"stevearc/three.nvim",
 		event = "VimEnter",
 		enabled = function()
 			return not vim.g.vscode
 		end,
 		config = function()
-			require("rc/pluginconfig/bufferline")
+			require("rc/pluginconfig/three")
 		end,
 	},
 
