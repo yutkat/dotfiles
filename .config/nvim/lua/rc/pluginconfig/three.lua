@@ -23,7 +23,12 @@ three.setup({
 local bufferline = require("three.bufferline")
 local render = bufferline.render
 function bufferline.render()
-	local line = render():gsub("(%%#TabLineIndex%w*#) +", "%1")
+	-- Drop the hardcoded cwd label but keep the tab counter shown with multiple tabpages.
+	local line = render():gsub("^(%%#TabLineDir#)(.-)(%%#TabLineFill#)", function(dir_hl, label, fill_hl)
+		local counter = label:match(" (%d+/%d+) $")
+		return (counter and dir_hl .. counter .. " " or "") .. fill_hl
+	end, 1)
+	line = line:gsub("(%%#TabLineIndex%w*#) +", "%1")
 	return (line:gsub("  +(%%#TabLineDivider)", " %1"))
 end
 
