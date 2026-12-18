@@ -1,11 +1,45 @@
 {
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
+    "PostModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
             "command": "~/.codex/scripts/copy-marked-block.sh 2>/dev/null || true"
+          },
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
           }
         ]
       }

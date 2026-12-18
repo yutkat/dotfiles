@@ -98,7 +98,66 @@
   },
   "model": "opus",
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      }
+    ],
     "Notification": [
+      {
+        "matcher": "^(permission_prompt|elicitation_dialog|elicitation_url_dialog)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      },
       {
         "matcher": "",
         "hooks": [
@@ -110,6 +169,14 @@
       }
     ],
     "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      },
       {
         "matcher": "",
         "hooks": [
@@ -125,6 +192,14 @@
       }
     ],
     "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/wezterm/agent-state.sh"
+          }
+        ]
+      },
       {
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
