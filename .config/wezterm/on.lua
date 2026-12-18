@@ -19,9 +19,12 @@ end
 
 ---@diagnostic disable-next-line: unused-local
 local function create_tab_title(tab, tabs, panes, config, hover, max_width)
-	local user_title = tab.active_pane.user_vars.panetitle
+	local user_title = tab.tab_title
+	if not user_title or user_title == "" then
+		user_title = tab.active_pane.user_vars.panetitle
+	end
 	if user_title ~= nil and #user_title > 0 then
-		return { { Text = tab.tab_index + 1 .. ":" .. user_title } }
+		return { { Text = wezterm.truncate_right(tab.tab_index + 1 .. ":" .. user_title, max_width) } }
 	end
 
 	local copy_mode, n = string.gsub(tab.active_pane.title, "(.+) mode: .*", "%1", 1)
@@ -62,7 +65,7 @@ local function create_tab_title(tab, tabs, panes, config, hover, max_width)
 	if mux_tab then
 		for _, info in ipairs(mux_tab:panes_with_info()) do
 			if info.pane:pane_id() ~= tab.active_pane.pane_id then
-				local remaining = max_width - prefix_width - #active_title - 1
+				local remaining = max_width - prefix_width - wezterm.column_width(active_title) - 1
 				if remaining > 0 then
 					inactive_title = wezterm.truncate_right(info.pane:get_title(), remaining)
 				end

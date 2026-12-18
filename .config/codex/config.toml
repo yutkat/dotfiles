@@ -29,7 +29,7 @@ animations = true
 status_line_use_colors = true
 screen_reader_detection_done = true
 fullscreen_transcript = false
-terminal_title = ["spinner", "project-name"]
+terminal_title = ["spinner", "thread-name", "project-name"]
 
 [tui.keymap.chat]
 interrupt_turn = "ctrl-q"
