@@ -123,6 +123,12 @@ agy)
 	;;
 esac
 
+# Hooks run without a controlling terminal. Scope reports to this foreground job.
+if [ -n "${WEZTERM_PANE:-}" ] && [ -t 0 ] && [ -t 1 ]; then
+	WEZTERM_AGENT_TTY=$(tty)
+	export WEZTERM_AGENT_TTY WEZTERM_AGENT_PID=$$
+fi
+
 # Let the agent handle Ctrl-C; the scrollback step below still runs.
 trap : INT
 status=0
