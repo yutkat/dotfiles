@@ -213,7 +213,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "oh-my-posh claude --config ~/.config/oh-my-posh/agent.omp.json",
+    "command": "bash ~/.config/wezterm/agent-status.sh claude",
     "padding": 0
   },
   "enabledPlugins": {

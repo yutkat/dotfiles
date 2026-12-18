@@ -280,22 +280,17 @@ If you do not want to dirty your home directory
 
 #### wezterm
 
-| key           | action                                            |
-| ------------- | ------------------------------------------------- |
-| Alt-h/l       | switch tab                                        |
-| Alt-j         | close tab                                         |
-| Alt-k         | create tab                                        |
-| Alt-S-h/j/k/l | switch pane                                       |
-| Alt-d         | review the current agent's working tree in Neovim |
-| Alt-S-g       | compare agent worktrees and select one to review  |
+| key           | action                                |
+| ------------- | ------------------------------------- |
+| Alt-h/l       | switch tab                            |
+| Alt-j         | close tab                             |
+| Alt-k         | create tab                            |
+| Alt-S-h/j/k/l | switch pane                           |
+| Alt-g         | list agents and usage                 |
+| Alt-d         | review agent changes in Neovim        |
+| Alt-S-g       | choose an agent to review             |
 
-Both review shortcuts open `vc` in a new tab. Agents sharing a working tree
-show the same uncommitted changes. Line counts compare tracked files with
-`HEAD`, and `?N` counts untracked files.
-
-In a review tab, press `Space a r` on a line or visual selection and enter a
-comment. WezTerm pastes the file path, line range and comment into the
-original agent's input for you to review before sending.
+In Neovim review tabs, `Space a r` drafts a comment on the current line or selection.
 
 #### Hyprland
 

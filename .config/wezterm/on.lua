@@ -6,6 +6,10 @@ local act = wezterm.action
 local bell_indicator = wezterm.plugin.require("https://github.com/yutkat/tab-bell-indicator.wezterm")
 local agents = require("ai_agents")
 
+local function display_title(title)
+	return agents.clean_title and agents.clean_title(title) or title
+end
+
 local function find_mux_tab(tab_id)
 	for _, gui_win in ipairs(wezterm.gui.gui_windows()) do
 		for _, mux_tab in ipairs(gui_win:mux_window():tabs()) do
@@ -36,7 +40,7 @@ local function create_tab_title(tab, tabs, panes, config, hover, max_width)
 
 	local prefix = copy_mode .. tab.tab_index + 1 .. ":"
 	local prefix_width = #prefix
-	local active_title = wezterm.truncate_right(tab.active_pane.title, max_width - prefix_width)
+	local active_title = wezterm.truncate_right(display_title(tab.active_pane.title), max_width - prefix_width)
 
 	local function styled_title(title)
 		local app, content = title:match("^([^:]+):(.+)$")
@@ -67,7 +71,7 @@ local function create_tab_title(tab, tabs, panes, config, hover, max_width)
 			if info.pane:pane_id() ~= tab.active_pane.pane_id then
 				local remaining = max_width - prefix_width - wezterm.column_width(active_title) - 1
 				if remaining > 0 then
-					inactive_title = wezterm.truncate_right(info.pane:get_title(), remaining)
+					inactive_title = wezterm.truncate_right(display_title(info.pane:get_title()), remaining)
 				end
 				break
 			end
@@ -228,6 +232,11 @@ wezterm.on("update-right-status", function(window, pane)
 	local agent_summary = agents.summary()
 	if agent_summary ~= "" then
 		status = utils.merge_lists(status, { { Text = " " .. agent_summary .. " " } })
+	end
+	local usage = agents.usage and agents.usage() or ""
+	if usage ~= "" then
+		local separator = agent_summary ~= "" and "│ " or ""
+		table.insert(status, { Text = separator .. usage .. " " })
 	end
 
 	local workspace_name = window:active_workspace()

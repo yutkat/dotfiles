@@ -42,7 +42,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "oh-my-posh antigravity --config ~/.config/oh-my-posh/agent.omp.json",
+    "command": "bash ~/.config/wezterm/agent-status.sh antigravity",
     "padding": 0
   },
   "title": {
