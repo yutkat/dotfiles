@@ -1,6 +1,6 @@
 local wezterm = require("wezterm")
 local act = wezterm.action
-local utils = require("utils")
+local agents = require("ai_agents")
 
 local M = {}
 
@@ -11,47 +11,7 @@ local M = {}
 local ENABLED = true
 local EXIT_TIMEOUT_MS = 5000
 local POLL_MS = 100
-local INTERPRETERS = { node = true, bun = true, bash = true }
--- scripts whose first argument is the agent to run (.local/bin/agent-run)
-local WRAPPERS = { ["agent-run"] = true }
--- process name -> slash command that exits it
-local AGENTS = { claude = "/exit", codex = "/quit", agy = "/exit" }
-
-local function stem(path)
-	if path == nil then
-		return nil
-	end
-	return (utils.basename(path):gsub("%.%w+$", ""))
-end
-
--- Returns the agent's exit command, or nil. Matches comm and argv[0] (the resolved executable of a
--- versioned install is a version number), plus the script name when argv[0] is an interpreter
--- (npm's codex is `node .../codex.js`), and the wrapped command when the script is a wrapper
--- (`bash .../agent-run claude`).
-local function agent_exit_command(pane)
-	local ok, info = pcall(function()
-		return pane:get_foreground_process_info()
-	end)
-	if not ok or info == nil then
-		return nil
-	end
-	local argv = info.argv or {}
-	local names = { stem(info.name), stem(argv[1]) }
-	local i = 1
-	if argv[i] ~= nil and INTERPRETERS[stem(argv[i])] then
-		i = i + 1
-		table.insert(names, stem(argv[i]))
-	end
-	if argv[i] ~= nil and WRAPPERS[stem(argv[i])] then
-		table.insert(names, stem(argv[i + 1]))
-	end
-	for _, name in pairs(names) do
-		if AGENTS[name] then
-			return AGENTS[name]
-		end
-	end
-	return nil
-end
+local EXIT_COMMANDS = { claude = "/exit", codex = "/quit", agy = "/exit" }
 
 local function request_exit(window, pane, command)
 	-- Ctrl+C clears typed input or interrupts a running turn; typed text sent too fast reads as a
@@ -64,12 +24,13 @@ local function request_exit(window, pane, command)
 end
 
 local function exit_agent_panes(window, panes)
-	if not ENABLED then
+	if not ENABLED or not agents.foreground_agent then
 		return
 	end
 	local pending = {}
 	for _, p in ipairs(panes) do
-		local command = agent_exit_command(p)
+		local agent = agents.foreground_agent(p)
+		local command = agent and EXIT_COMMANDS[agent.process]
 		if command then
 			request_exit(window, p, command)
 			table.insert(pending, p)
@@ -81,7 +42,7 @@ local function exit_agent_panes(window, panes)
 		waited = waited + POLL_MS
 		local still = {}
 		for _, p in ipairs(pending) do
-			if agent_exit_command(p) then
+			if agents.foreground_agent(p) then
 				table.insert(still, p)
 			end
 		end

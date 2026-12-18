@@ -6,6 +6,16 @@ local agents = wezterm.plugin.require("https://github.com/yutkat/ai-agents.wezte
 
 agents.setup({
 	backgrounds = { claude = "#3b332e", codex = "#2d3838", antigravity = "#2d3346" },
+	wrappers = { ["agent-run"] = true },
+	open_review = function(window, root)
+		local _, pane = window:mux_window():spawn_tab({
+			domain = { DomainName = "local" },
+			cwd = root,
+			args = { "zsh", "-ic", "vc" },
+			set_environment_variables = { WEZTERM_AGENT_REVIEW = root },
+		})
+		return pane
+	end,
 })
 
 return agents

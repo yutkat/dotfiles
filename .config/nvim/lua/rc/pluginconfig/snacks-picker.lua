@@ -98,6 +98,21 @@ map("n", "[_FuzzyFinder]f", function()
 end, "File explorer")
 
 -- Git
+local review_root = vim.env.WEZTERM_AGENT_REVIEW
+if review_root then
+	map({ "n", "x" }, "<leader>ar", function()
+		local path = vim.fs.relpath(review_root, vim.api.nvim_buf_get_name(0))
+		if not path or vim.bo.buftype ~= "" then
+			return vim.notify("Open a file in the reviewed worktree first", vim.log.levels.WARN)
+		end
+		local line = vim.fn.line(".")
+		local anchor = vim.fn.mode() == "n" and line or vim.fn.line("v")
+		local range = line == anchor and line or math.min(line, anchor) .. "-" .. math.max(line, anchor)
+		local location = path .. ":" .. range
+		vim.api.nvim_ui_send("\027]1337;SetUserVar=agent_review_line=" .. vim.base64.encode(location) .. "\007")
+	end, "Comment on agent changes")
+end
+
 map("n", "[_FuzzyFinder]gs", function()
 	Snacks.picker.git_status()
 end, "Git status")
