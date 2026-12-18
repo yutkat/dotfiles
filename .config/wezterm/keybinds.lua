@@ -168,6 +168,20 @@ M.default_keybinds = {
 	{ key = "[", mods = "ALT|CTRL", action = agents.action.ShowHistory },
 }
 
+-- Keep the plugin update shortcut available on hosts with an older checkout.
+if agents.review_current then
+	table.insert(M.default_keybinds, {
+		key = "d",
+		mods = "ALT",
+		action = wezterm.action_callback(function(window, pane)
+			if not agents.review_current(window, pane) then
+				window:perform_action(act.SendKey({ key = "d", mods = "ALT" }), pane)
+			end
+		end),
+	})
+	table.insert(M.default_keybinds, { key = "g", mods = "ALT|SHIFT", action = agents.action.ShowReviewSelector })
+end
+
 function M.create_keybinds()
 	return utils.merge_lists(M.default_keybinds, M.tmux_keybinds)
 end
