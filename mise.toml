@@ -29,9 +29,7 @@ run = [
 "~/.editrc" = { source = ".editrc" }
 "~/.claude" = { source = ".config/claude" }
 "~/.codex" = { source = ".config/codex" }
-# The CLI replaces settings.json on save, so link the directory, not the file.
-"~/.gemini/antigravity-cli" = { source = ".config/antigravity-cli" }
-# Share global Working Agreements with Claude Code and Codex.
+"~/.gemini/antigravity-cli/keybindings.json" = { source = ".config/antigravity-cli/keybindings.json" }
 "~/.gemini/config/AGENTS.md" = { source = ".config/codex/AGENTS.md" }
 "~/.local/bin/*" = { source = ".local/bin/*" }
 "~/.config/*" = { source = ".config/*" }
