@@ -151,36 +151,37 @@ M.default_keybinds = {
 	},
 	{ key = "n", mods = "ALT", action = act.SwitchWorkspaceRelative(1) },
 	{ key = "p", mods = "ALT", action = act.SwitchWorkspaceRelative(-1) },
-	{ key = "c", mods = "ALT|SHIFT|CTRL", action = copy_utils.action.CopyLastCommandOutput },
-	{ key = "c", mods = "ALT|CTRL", action = copy_utils.action.CopyWithoutLeadingSpaces },
-	{ key = "g", mods = "ALT", action = agents.action.ShowAgentSelector },
-	{
-		key = ";",
-		mods = "ALT",
-		-- Also dismiss the newest dunst toast (usually the ai-agents one); hosts without dunstctl just jump
-		action = wezterm.action_callback(function(window, pane)
-			pcall(wezterm.background_child_process, { "dunstctl", "close" })
-			agents.jump_to_attention(window, pane)
-		end),
-	},
-	{ key = "[", mods = "ALT", action = agents.action.GoBack },
-	{ key = "]", mods = "ALT", action = agents.action.GoForward },
-	{ key = "[", mods = "ALT|CTRL", action = agents.action.ShowHistory },
 }
 
 -- Keep the plugin update shortcut available on hosts with an older checkout.
-if agents.review_current then
-	table.insert(M.default_keybinds, {
-		key = "d",
-		mods = "ALT",
-		action = wezterm.action_callback(function(window, pane)
-			if not agents.review_current(window, pane) then
-				window:perform_action(act.SendKey({ key = "d", mods = "ALT" }), pane)
-			end
-		end),
-	})
-	table.insert(M.default_keybinds, { key = "g", mods = "ALT|SHIFT", action = agents.action.ShowReviewSelector })
+local function bind_plugin_key(key, mods, action)
+	if action then
+		table.insert(M.default_keybinds, { key = key, mods = mods, action = action })
+	end
 end
+
+local copy_actions = copy_utils.action or {}
+bind_plugin_key("c", "ALT|SHIFT|CTRL", copy_actions.CopyLastCommandOutput)
+bind_plugin_key("c", "ALT|CTRL", copy_actions.CopyWithoutLeadingSpaces)
+
+local agent_actions = agents.action or {}
+bind_plugin_key("g", "ALT", agent_actions.ShowAgentSelector)
+bind_plugin_key("g", "ALT|SHIFT", agent_actions.ShowReviewSelector)
+bind_plugin_key("[", "ALT", agent_actions.GoBack)
+bind_plugin_key("]", "ALT", agent_actions.GoForward)
+bind_plugin_key("[", "ALT|CTRL", agent_actions.ShowHistory)
+
+bind_plugin_key(";", "ALT", agents.jump_to_attention and wezterm.action_callback(function(window, pane)
+	-- Dismiss the newest toast if dunstctl is available.
+	pcall(wezterm.background_child_process, { "dunstctl", "close" })
+	agents.jump_to_attention(window, pane)
+end))
+
+bind_plugin_key("d", "ALT", agents.review_current and wezterm.action_callback(function(window, pane)
+	if not agents.review_current(window, pane) then
+		window:perform_action(act.SendKey({ key = "d", mods = "ALT" }), pane)
+	end
+end))
 
 function M.create_keybinds()
 	return utils.merge_lists(M.default_keybinds, M.tmux_keybinds)
