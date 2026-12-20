@@ -54,7 +54,7 @@ EnumerateGroupBackwardKeys=
 # Show preedit in application
 # PreeditEnabledByDefault=True
 # Show Input Method Information when switch input method
-ShowInputMethodInformation=True
+# ShowInputMethodInformation=True
 # Show Input Method Information when changing focus
 showInputMethodInformationWhenFocusIn=True
 # Show compact input method information
