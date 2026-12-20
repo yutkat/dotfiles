@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797631142,
-        "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
+        "lastModified": 1797701612,
+        "narHash": "sha256-vsrt3LMW0FZYh1oYJD2IWq3IHsS3ec9Js1DhaBrWd3U=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
+        "rev": "3c830b3ed879d0919da958ec9f3e30ab54e736bc",
         "type": "github"
       },
       "original": {
@@ -39,7 +39,29 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "sweet-ime": "sweet-ime"
+      }
+    },
+    "sweet-ime": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797565627,
+        "narHash": "sha256-7a/glb3UU7rT7igyDrOP3tlFceyNF/qO7Cj+I+/DgyI=",
+        "owner": "frost-1256",
+        "repo": "sweet-ime",
+        "rev": "73c9584be4a5451c5affd821bfbdbdf5f013b5a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "frost-1256",
+        "ref": "v2.3.2",
+        "repo": "sweet-ime",
+        "type": "github"
       }
     }
   },

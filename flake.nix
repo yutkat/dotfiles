@@ -4,6 +4,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    sweet-ime.url = "github:frost-1256/sweet-ime/v2.3.2";
+    sweet-ime.inputs.nixpkgs.follows = "nixpkgs";
   };
   outputs =
     {

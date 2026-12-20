@@ -44,6 +44,10 @@ nvim.log
 !/.config/fcitx5/conf/**
 /.config/fcitx5/conf/cached_layouts*
 
+### Sweet IME
+/.config/sweet-ime/**
+!/.config/sweet-ime/config.toml
+
 ### mise
 !/mise.toml
 !/.mise/
