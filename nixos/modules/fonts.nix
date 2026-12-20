@@ -14,6 +14,7 @@
         dina-font
         proggyfonts
         udev-gothic-nf
+        nerd-fonts.symbols-only
         font-awesome
         cantarell-fonts
       ]
