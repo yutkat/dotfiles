@@ -45,5 +45,5 @@ stepwise_transliteration = false
 suggestions = true
 theme = "default"
 undo_commit = true
-update_check = true
+update_check = false
 window_fade = true
