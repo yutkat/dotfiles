@@ -25,14 +25,17 @@ if [ -f /etc/NIXOS ] || grep -q "ID=nixos" /etc/os-release 2>/dev/null; then
 else
 	info "💻 Detected Non-NixOS environment (Standalone Home Manager)."
 
-	nix_bin=$(command -v nix)
-	if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ] && systemctl is-active --quiet nix-daemon 2>/dev/null; then
+	# A socket-activated daemon can be idle even with a shared Nix profile.
+	nix_profile=/nix/var/nix/profiles/default
+	if [ "$(command -v nix)" = "$nix_profile/bin/nix" ]; then
 		info "1. Updating Nix daemon..."
-		sudo "$nix_bin" upgrade-nix
-		sudo systemctl restart nix-daemon
+		sudo "$nix_profile/bin/nix" upgrade-nix --profile "$nix_profile"
+		if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+			sudo systemctl try-restart nix-daemon
+		fi
 	else
 		info "1. Updating Nix..."
-		"$nix_bin" upgrade-nix
+		nix upgrade-nix
 	fi
 
 	info "2. Updating Flake lock file..."
