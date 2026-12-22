@@ -1,12 +1,14 @@
 {
   "excludes": [
     "**/node_modules/**",
-    "**/.git/**"
+    "**/.git/**",
+    // Prettier rewrites {{title}} in front matter to { { title } }.
+    "**/zettelkasten/templates/**",
+    // gh rewrites its config with 4-space indentation.
+    "**/gh/config.yml"
   ],
   "exec": {
-    "associations": [
-      "**/{.local/bin,.mise/tasks}/*"
-    ],
+    "associations": ["**/{.local/bin,.mise/tasks}/*"],
     "commands": [
       {
         "command": "stylua --stdin-filepath {{file_path}} -",
@@ -16,9 +18,7 @@
         "command": "shuck format --stdin-filename {{file_path}} -",
         "exts": ["sh", "bash", "zsh"],
         "fileNames": [".zshenv", ".zshrc", ".zprofile", ".zlogin", ".zlogout"],
-        "associations": [
-          "**/{.local/bin,.mise/tasks}/*"
-        ]
+        "associations": ["**/{.local/bin,.mise/tasks}/*"]
       },
       {
         "command": "nixfmt",
@@ -26,7 +26,18 @@
       },
       {
         "command": "biome format --stdin-file-path {{file_path}}",
-        "exts": ["js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts", "json", "jsonc"]
+        "exts": [
+          "js",
+          "jsx",
+          "ts",
+          "tsx",
+          "mjs",
+          "cjs",
+          "mts",
+          "cts",
+          "json",
+          "jsonc"
+        ]
       },
       {
         // Only the first matching command runs, so prettier + rumdl are chained in one script.

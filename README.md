@@ -280,15 +280,15 @@ If you do not want to dirty your home directory
 
 #### wezterm
 
-| key           | action                                |
-| ------------- | ------------------------------------- |
-| Alt-h/l       | switch tab                            |
-| Alt-j         | close tab                             |
-| Alt-k         | create tab                            |
-| Alt-S-h/j/k/l | switch pane                           |
-| Alt-g         | list agents and usage                 |
-| Alt-d         | review agent changes in Neovim        |
-| Alt-S-g       | choose an agent to review             |
+| key           | action                         |
+| ------------- | ------------------------------ |
+| Alt-h/l       | switch tab                     |
+| Alt-j         | close tab                      |
+| Alt-k         | create tab                     |
+| Alt-S-h/j/k/l | switch pane                    |
+| Alt-g         | list agents and usage          |
+| Alt-d         | review agent changes in Neovim |
+| Alt-S-g       | choose an agent to review      |
 
 In Neovim review tabs, `Space a r` drafts a comment on the current line or selection.
 

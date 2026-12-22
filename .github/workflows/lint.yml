@@ -28,6 +28,8 @@ jobs:
         # install the pinned tools declared in the task header.
         env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
+          # The runner has npm but not bun, which the mise config selects for npm tools.
+          MISE_NPM_PACKAGE_MANAGER: npm
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mise trust
