@@ -425,6 +425,26 @@
         {
           "path": "~/.codex/auth.json",
           "mode": "deny"
+        },
+        {
+          "path": "~/.claude/.credentials.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.gemini/oauth_creds.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.gemini/mcp-oauth-tokens-v2.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.gemini/antigravity-cli/antigravity-oauth-token-unified",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/github-copilot",
+          "mode": "deny"
         }
       ],
       "envVars": [
