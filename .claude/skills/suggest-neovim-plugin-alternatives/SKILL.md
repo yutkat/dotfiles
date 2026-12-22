@@ -44,7 +44,7 @@ Based on the user's request, choose one of three modes:
 
 First, fetch the category index file to understand the full structure of the reference plugin list:
 
-```
+```text
 https://raw.githubusercontent.com/yutkat/my-neovim-pluginlist/main/.codex/skills/add/references/SECTION.md
 ```
 
@@ -69,7 +69,7 @@ Each `# filename.md` heading corresponds to a category file in the repository ro
 
 For each relevant category identified from SECTION.md, fetch the corresponding markdown file:
 
-```
+```text
 https://raw.githubusercontent.com/yutkat/my-neovim-pluginlist/main/{filename}
 ```
 
@@ -133,22 +133,22 @@ Plugins that are already the best or among the best in their category (brief sum
 
 These are established community migration paths. Check these first before doing expensive lookups:
 
-| Current                    | Suggested Alternative                                          | Notes                                                                                                               |
-| -------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `fidget.nvim` (tag=legacy) | `fidget.nvim` (main branch, v2)                                | Remove `tag = "legacy"` to use the rewritten version                                                                |
-| `popup.nvim`               | Remove (redundant)                                             | `nui.nvim` is already installed and provides all needed functionality. Neovim built-in `vim.ui` also covers basics. |
-| `Comment.nvim`             | Built-in `gc`/`gcc` (Neovim 0.10+) or `ts-comments.nvim`       | Neovim now has native commenting support                                                                            |
-| `nvim-spectre`             | `grug-far.nvim`                                                | More actively maintained with better UX                                                                             |
-| `nvim-web-devicons`        | `mini.icons`                                                   | Lighter, faster, part of mini.nvim ecosystem                                                                        |
-| `nvim-test`                | `neotest`                                                      | De facto standard for testing in Neovim                                                                             |
-| `ChatGPT.nvim`             | `sidekick.nvim` (already installed) or `codecompanion.nvim`    | ChatGPT.nvim requires separate API key; sidekick.nvim is already in the config                                      |
-| `telescope.nvim`           | `snacks.nvim` picker or `fzf-lua`                              | Already migrated to `snacks.nvim` picker in this config                                                             |
-| `plenary.nvim`             | Neovim built-ins (`vim.uv`, `vim.system`, etc.)                | Being gradually replaced; still needed by some plugins as dependency                                                |
-| `nvim-cmp`                 | `blink.cmp`                                                    | Already migrated in this config                                                                                     |
-| `null-ls.nvim`             | `dprint` / `mise-lspconfig.nvim`                               | Already migrated in this config                                                                                     |
-| `packer.nvim`              | `lazy.nvim`                                                    | Already migrated in this config                                                                                     |
-| `neodev.nvim`              | `lazydev.nvim`                                                 | Already migrated in this config                                                                                     |
-| `nvim-surround`            | `mini.surround`                                                | Already migrated in this config                                                                                     |
+| Current                    | Suggested Alternative                                       | Notes                                                                                                               |
+| -------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `fidget.nvim` (tag=legacy) | `fidget.nvim` (main branch, v2)                             | Remove `tag = "legacy"` to use the rewritten version                                                                |
+| `popup.nvim`               | Remove (redundant)                                          | `nui.nvim` is already installed and provides all needed functionality. Neovim built-in `vim.ui` also covers basics. |
+| `Comment.nvim`             | Built-in `gc`/`gcc` (Neovim 0.10+) or `ts-comments.nvim`    | Neovim now has native commenting support                                                                            |
+| `nvim-spectre`             | `grug-far.nvim`                                             | More actively maintained with better UX                                                                             |
+| `nvim-web-devicons`        | `mini.icons`                                                | Lighter, faster, part of mini.nvim ecosystem                                                                        |
+| `nvim-test`                | `neotest`                                                   | De facto standard for testing in Neovim                                                                             |
+| `ChatGPT.nvim`             | `sidekick.nvim` (already installed) or `codecompanion.nvim` | ChatGPT.nvim requires separate API key; sidekick.nvim is already in the config                                      |
+| `telescope.nvim`           | `snacks.nvim` picker or `fzf-lua`                           | Already migrated to `snacks.nvim` picker in this config                                                             |
+| `plenary.nvim`             | Neovim built-ins (`vim.uv`, `vim.system`, etc.)             | Being gradually replaced; still needed by some plugins as dependency                                                |
+| `nvim-cmp`                 | `blink.cmp`                                                 | Already migrated in this config                                                                                     |
+| `null-ls.nvim`             | `dprint` / `mise-lspconfig.nvim`                            | Already migrated in this config                                                                                     |
+| `packer.nvim`              | `lazy.nvim`                                                 | Already migrated in this config                                                                                     |
+| `neodev.nvim`              | `lazydev.nvim`                                              | Already migrated in this config                                                                                     |
+| `nvim-surround`            | `mini.surround`                                             | Already migrated in this config                                                                                     |
 
 ## Output Language
 

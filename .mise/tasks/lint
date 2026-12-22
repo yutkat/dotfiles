@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Run all repository lint checks (CI parity with lint.yml)"
-#MISE tools={"biome" = "latest", "github:ewhauser/shuck" = "latest", "github:NixOS/nixfmt" = "latest", "github:rhysd/actionlint" = "latest", "nushell" = "latest", "stylua" = "latest"}
+#MISE tools={"biome" = "latest", "dprint" = "latest", "github:ewhauser/shuck" = "latest", "github:NixOS/nixfmt" = "latest", "github:rhysd/actionlint" = "latest", "nushell" = "latest", "prettier" = "latest", "rumdl" = "latest", "stylua" = "latest"}
 set -euo pipefail
 
 # Tracked shell scripts: *.sh, *.zsh outside .config/zsh, mise tasks, and extensionless files with a sh shebang
@@ -44,6 +44,12 @@ echo "==> biome lint (*.json, *.jsonc)"
 # .config/biome/biome.jsonc is validated when loaded via --config-path and cannot be passed as a nested root.
 git ls-files -z -- '*.json' '*.jsonc' ':(exclude).config/biome/biome.jsonc' |
 	xargs -0 -r biome lint --config-path .config/biome/biome.jsonc
+
+echo "==> dprint check (Markdown, JSON, YAML, CSS, HTML)"
+# CI does not link the dotfiles, so point the formatters at this repository's configs and markdown-fmt.
+git ls-files -z -- '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml' '*.css' '*.html' |
+	XDG_CONFIG_HOME="$PWD/.config" BIOME_CONFIG_PATH="$PWD/.config/biome" PATH="$PWD/.local/bin:$PATH" \
+		xargs -0 -r dprint check --config .config/dprint/dprint.jsonc
 
 echo "==> nu --ide-check (*.nu)"
 nu_failed=0

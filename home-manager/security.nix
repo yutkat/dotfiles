@@ -14,8 +14,9 @@ let
   # single source of truth for secret paths. ~/.config/npm/npmrc is intentionally
   # excluded: it is a tracked dotfile with hardening flags only (no secrets),
   # and denying it masks ~/dotfiles/.config/npm/npmrc through the symlink.
-  secretPaths = map (f: f.path) (
-    builtins.filter (f: f.mode == "deny") claudeSettings.sandbox.credentials.files
+  # Codex started from Neovim's sidekick needs its login; zinit denies all of ~/.codex.
+  secretPaths = lib.remove "~/.codex/auth.json" (
+    map (f: f.path) (builtins.filter (f: f.mode == "deny") claudeSettings.sandbox.credentials.files)
   );
   srtSettings =
     {

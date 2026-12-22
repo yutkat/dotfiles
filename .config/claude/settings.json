@@ -409,6 +409,22 @@
         {
           "path": "~/.config/BraveSoftware",
           "mode": "deny"
+        },
+        {
+          "path": "~/.okta",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.vault-token",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.terraformrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.codex/auth.json",
+          "mode": "deny"
         }
       ],
       "envVars": [
@@ -482,6 +498,9 @@
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
       "effortLevel": "high"
     }
   },
