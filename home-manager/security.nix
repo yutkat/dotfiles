@@ -14,8 +14,17 @@ let
   # single source of truth for secret paths. ~/.config/npm/npmrc is intentionally
   # excluded: it is a tracked dotfile with hardening flags only (no secrets),
   # and denying it masks ~/dotfiles/.config/npm/npmrc through the symlink.
-  # Codex started from Neovim's sidekick needs its login; zinit denies all of ~/.codex.
-  secretPaths = lib.remove "~/.codex/auth.json" (
+  # Copilot and agents started from Neovim's sidekick need their logins; zinit
+  # denies the directories holding them.
+  agentLogins = [
+    "~/.claude/.credentials.json"
+    "~/.codex/auth.json"
+    "~/.config/github-copilot"
+    "~/.gemini/antigravity-cli/antigravity-oauth-token-unified"
+    "~/.gemini/mcp-oauth-tokens-v2.json"
+    "~/.gemini/oauth_creds.json"
+  ];
+  secretPaths = lib.subtractLists agentLogins (
     map (f: f.path) (builtins.filter (f: f.mode == "deny") claudeSettings.sandbox.credentials.files)
   );
   srtSettings =
@@ -38,6 +47,7 @@ let
         denyRead = secretPaths ++ extraDenyRead;
         inherit allowWrite denyWrite;
       };
+      credentials = { inherit (claudeSettings.sandbox.credentials) envVars; };
     };
 in
 {
@@ -80,6 +90,7 @@ in
         "~/.local/share/applications"
         "~/.local/share/mise"
         "~/.local/share/zsh/zinit"
+        "~/.local/state/nix"
       ];
     };
     # zinit runs plugin build hooks: confine writes to its own dirs and egress to GitHub.
@@ -102,6 +113,7 @@ in
         "~/.config/claude"
         "~/.config/codex"
         "~/.config/antigravity-cli"
+        "~/.config/github-copilot"
         "~/dotfiles/.config/claude"
         "~/dotfiles/.config/codex"
         "~/dotfiles/.config/antigravity-cli"
