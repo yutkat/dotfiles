@@ -66,7 +66,8 @@ vim.o.backup = true
 vim.o.backupdir = vim.fn.stdpath("state") .. "/backup//" -- Include the full path in backup names.
 vim.fn.mkdir(vim.o.backupdir, "p")
 -- vim.o.backupext = string.gsub(vim.o.backupext, "[vimbackup]", "")
-vim.o.backupskip = ""
+-- Secret files get neither backups nor undo files (undofile is turned off in rc/autocmd.lua).
+vim.o.backupskip = ".env*,*.pem,*.key,id_rsa,id_ed25519,*/secrets/*"
 vim.o.directory = vim.fn.stdpath("state") .. "/swap/"
 vim.o.updatecount = 100
 vim.o.undofile = true

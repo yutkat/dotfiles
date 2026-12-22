@@ -252,6 +252,13 @@ vim.api.nvim_create_autocmd("BufEnter", {
 	end,
 })
 
+-- 'backupskip' does not cover undo files.
+vim.api.nvim_create_autocmd("BufWritePre", {
+	group = group_name,
+	pattern = vim.opt.backupskip:get(),
+	command = "setlocal noundofile",
+})
+
 -- https://www.reddit.com/r/neovim/comments/wlkq0e/neovim_configuration_to_backup_files_with/
 -- Add timestamp as extension for backup files
 vim.api.nvim_create_autocmd("BufWritePre", {
