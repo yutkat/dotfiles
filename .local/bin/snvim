@@ -14,4 +14,6 @@ if [ ! -e "$srt_js" ] || ! command -v bun >/dev/null 2>&1; then
 	exit 127
 fi
 
-exec bun "$srt_js" --settings "${XDG_CONFIG_HOME:-$HOME/.config}/srt/nvim.json" -- nvim "$@"
+# Resolve the link so this works before the new file is linked into ~/.local/bin.
+self=$(readlink -f "$0")
+exec bun --preload "${self%/*}/snvim-winch.js" "$srt_js" --settings "${XDG_CONFIG_HOME:-$HOME/.config}/srt/nvim.json" -- nvim "$@"
