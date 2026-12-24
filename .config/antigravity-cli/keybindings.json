@@ -1,4 +1,5 @@
 {
+  "bots.reopen_decisions": ["alt+r"],
   "cli.clear_screen": ["ctrl+l"],
   "cli.cycle_mode": ["shift+tab"],
   "cli.enter": ["enter"],
