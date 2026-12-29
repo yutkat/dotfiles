@@ -31,8 +31,9 @@ write_completion _pet pet completion zsh
 write_completion _rg rg --generate complete-zsh
 write_completion _rip rip completions zsh
 write_completion _yq yq shell-completion zsh
-# ouch ships completions beside its binary in a platform-specific directory.
-cp "$(dirname "$(mise which ouch)")"/completions/_ouch "$out"/_ouch
+# Resolve mise's .mise-bins symlink to find completions beside the ouch binary.
+ouch_bin=$(realpath "$(mise which ouch)")
+cp "${ouch_bin%/*}/completions/_ouch" "$out"/_ouch
 cp "$(mise where zoxide)"/completions/_zoxide "$out"/_zoxide
 cp "$(mise where aqua:tldr-pages/tlrc)"/completions/_tldr "$out"/_tldr
 # eza and ghq ship zsh completions only in their source repos, not in releases.
