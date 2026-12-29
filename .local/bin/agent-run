@@ -127,6 +127,10 @@ esac
 if [ -n "${WEZTERM_PANE:-}" ] && [ -t 0 ] && [ -t 1 ]; then
 	WEZTERM_AGENT_TTY=$(tty)
 	export WEZTERM_AGENT_TTY WEZTERM_AGENT_PID=$$
+	if [ "$cmd" = codex ] && [ "$use_local" = 1 ]; then
+		# "interrupted" keeps the startup spinner idle until UserPromptSubmit reports busy.
+		printf '\033]1337;SetUserVar=ai_agent_state=%s\007' "$(printf '%s:interrupted' "$$" | base64)"
+	fi
 fi
 
 # Let the agent handle Ctrl-C; the scrollback step below still runs.
