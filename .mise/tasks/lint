@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Run all repository lint checks (CI parity with lint.yml)"
-#MISE tools={"biome" = "latest", "dprint" = "latest", "github:ewhauser/shuck" = "latest", "github:NixOS/nixfmt" = "latest", "github:rhysd/actionlint" = "latest", "nushell" = "latest", "prettier" = "latest", "rumdl" = "latest", "stylua" = "latest"}
+#MISE tools={"biome" = "latest", "dprint" = "latest", "github:ewhauser/shuck" = "latest", "github:jdx/arbitre" = "latest", "github:NixOS/nixfmt" = "latest", "nushell" = "latest", "prettier" = "latest", "rumdl" = "latest", "stylua" = "latest"}
 set -euo pipefail
 
 # Tracked shell scripts: *.sh, *.zsh outside .config/zsh, mise tasks, and extensionless files with a sh shebang
@@ -37,8 +37,8 @@ echo "==> shuck check (GitHub Actions run: blocks)"
 shuck check .github/workflows .github/actions
 
 # shuck covers run: blocks; disable shellcheck so local and CI runs match.
-echo "==> actionlint (GitHub workflows)"
-actionlint -shellcheck=
+echo "==> arbitre (GitHub Actions and Dependabot)"
+arbitre --profile correctness --shellcheck=
 
 echo "==> biome lint (*.json, *.jsonc)"
 # .config/biome/biome.jsonc is validated when loaded via --config-path and cannot be passed as a nested root.
