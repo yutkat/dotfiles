@@ -46,10 +46,16 @@ runs:
       shell: bash
       run: |
         sudo -u test bash -c 'cd /home/test/dotfiles && export PATH="$HOME/.nix-profile/bin:$PATH" && nix run --inputs-from . home-manager -- switch --flake .#test'
-    - name: Link dotfiles via mise
+    - name: Link and verify dotfiles via mise
       shell: bash
       run: |
-        sudo -u test bash -c 'cd /home/test/dotfiles && export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH" && mise trust && mise bootstrap dotfiles apply --yes'
+        sudo -u test bash -ec '
+          cd "$HOME/dotfiles"
+          export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH"
+          mise trust
+          mise bootstrap dotfiles apply --yes
+          mise dot status --missing
+        '
     - name: Run setup or install benchmark tools
       shell: bash
       env:
