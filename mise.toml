@@ -35,4 +35,4 @@ run = [
 "~/.config/*" = { source = ".config/*" }
 
 [tools]
-"github:rhysd/actionlint" = "latest"
+"github:jdx/arbitre" = "latest"
