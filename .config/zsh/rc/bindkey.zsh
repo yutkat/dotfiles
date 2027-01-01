@@ -74,9 +74,9 @@ function insert-next-word() {
 }
 zle -N insert-next-word
 bindkey '^_' insert-next-word
-autoload -Uz add-zle-hook-widget
+# An early add-zle-hook-widget dispatcher would loop when zsh-autocomplete wraps it again.
 function _reset_insert_prev_arg() { ARG=-2; }
-add-zle-hook-widget zle-line-finish _reset_insert_prev_arg
+zle -N zle-line-finish _reset_insert_prev_arg
 function insert-prev-arg() {
 	zle insert-last-word -- 0 "${ARG:--2}"
 	ARG=$((ARG - 1))
